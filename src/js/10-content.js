@@ -116,7 +116,7 @@ document.addEventListener('touchend',function(e){if(QBUSY){SX=null;return}if(SX=
 document.addEventListener('keydown',function(e){if((!RS&&!QPS)||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;var dd=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(dd)(RS?rdGo(RS.i+dd):qgo(QPS.p+dd))});
 var NAVMAP={quran:1,adhkar:2,khatma:1,notes:5,about:5,prayer:5,qibla:5,stats:5,report:5,admin:5,mission:5,notify:5,install:5};
 /* قسم «الصلاة على النبي ﷺ» (طلب المالك 2026-12-04): صيغها كلها من حصن المسلم (القصيرة، ثم الإبراهيمية بصيغتيها) بلا عنوان «الصباح» أو «بعد التشهد» ولا عدّاد، ثم أحاديث فضلها */
-function SLW(){return['dhikr-hisn-027-24','dhikr-hisn-023-01','dhikr-hisn-023-02'].map(function(i){var o=ALL[i];return o?Object.assign({},o,{title:'الصلاة على النبي ﷺ',count:''}):o}).filter(function(o){return o&&isPub(o)}).concat(PL('dhikr').filter(function(x){return x.category==='salawat'}))}
+function SLW(){return['dhikr-hisn-027-24','dhikr-hisn-023-01','dhikr-hisn-023-02'].map(function(i){var o=ALL[i];return o?Object.assign({},o,{title:'الصلاة على النبي ﷺ',count:''},o.category==='morning'?{source:'',reference:''}:{}):o}).filter(function(o){return o&&isPub(o)}).concat(PL('dhikr').filter(function(x){return x.category==='salawat'}))}
 function route(){RS=null;QPS=null;var Q=(HR().split('?')[1]||''),p=HR().split('?')[0].replace(/^#\/?/,'').split('/'),a=p[0],b=p[1],h='',t='أثر',d='ما ينفعك ويبقى أثره',home=!a;
 if(a==='quran'&&!b){t='القرآن الكريم';d='سور القرآن الكريم الأربع عشرة بعد المئة مرتبة بحسب المصحف';h=head(t,d)+qlist()}
 else if(a==='quran'&&qok(b)){var n=+b,vv=p[2]&&+p[2]>0&&+p[2]<=QC[n-1]?+p[2]:1,pg=qpageOf(n,vv);t='سورة '+QN[n-1];d='سورة '+QN[n-1]+' — '+QC[n-1]+' آية';h=qpage(pg)}
@@ -166,8 +166,11 @@ rebind($('.brand'),function(){nav('#/')});$('.brand').style.cursor='pointer';
 rebind($('#searchForm'),function(e){e.preventDefault();toast('البحث سيكون متاحًا قريبًا')});
 /* داخل «فواتح الدعاء وجوامعه»: النص يُشارك دعاءً من القسم، بلا عنوانه في حصن المسلم (مثل «الصلاة على النبي بعد التشهد») ورابطه رابط القسم */
 function jmCtx(b){return !!(RS&&RS.base.indexOf('/dua/jumua')===0&&b&&b.closest('.rd'))}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var o=ALL[b.dataset.id]||TQ[b.dataset.id];if(!o)return;var jm=jmCtx(b),x=stext(jm?Object.assign({},o,{title:''}):o);
-if(b.dataset.a==='share'){var su=jm?SITE+'dua/jumua':pgUrl(o);if(navigator.share){var sd={title:'أثر',text:x};if(su)sd.url=su;navigator.share(sd).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(su?x+'\n'+su:x).then(function(){toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها')},function(){toast('تعذرت المشاركة')})}else toast('تعذرت المشاركة')}
+/* داخل قسم «الصلاة على النبي ﷺ»: النسخ والمشاركة والبطاقة تأخذ الذكر كما يظهر في القسم (بلا عنوان «أذكار الصباح» أو «بعد التشهد») ورابطه رابط القسم */
+function slCtx(b){return !!(RS&&RS.base==='/salawat'&&b&&b.closest('.rd'))}
+function slItem(id){return SLW().filter(function(x){return x.id===id})[0]||null}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var o=ALL[b.dataset.id]||TQ[b.dataset.id];if(!o)return;var jm=jmCtx(b),sl=slCtx(b)&&slItem(o.id),x=stext(jm?Object.assign({},o,{title:''}):sl?Object.assign({},sl,{title:''}):o);
+if(b.dataset.a==='share'){var su=jm?SITE+'dua/jumua':sl?SITE+'salawat':pgUrl(o);if(navigator.share){var sd={title:'أثر',text:x};if(su)sd.url=su;navigator.share(sd).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(su?x+'\n'+su:x).then(function(){toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها')},function(){toast('تعذرت المشاركة')})}else toast('تعذرت المشاركة')}
 else if(navigator.clipboard){navigator.clipboard.writeText(x).then(function(){toast('تم النسخ')},function(){toast('تعذر النسخ')})}else toast('تعذر النسخ')});
 /* Phase 3 — search engine: independent of the data source; reads only ALL (the Phase 2 content model) */
 var TL={quran:'آية قرآنية',dhikr:'ذكر',dua:'دعاء',tafsir:'من المعنى'},FT=[['all','الكل'],['quran','القرآن'],['tafsir','المعنى'],['dhikr','الأذكار'],['dua','الأدعية']],SF='all',SQ='',IX,T0,SL=30;
