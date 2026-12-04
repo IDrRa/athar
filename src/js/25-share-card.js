@@ -2,7 +2,7 @@
 var CD=null,cdOpener=null;
 var CDST=[['night','ليلي'],['paper','ورقي']];
 /* مقاس البطاقة (طلب المالك 2026-12-04): تلقائي (مربع أو أطول حسب النص)، مربع، طولي ٤:٥، قصة ٩:١٦، بانر ١٦:٩ — [المعرف، الاسم، الارتفاع، العرض] */
-var CDSZ=[['auto','تلقائي',0,1080],['sq','مربع',1080,1080],['post','طولي',1350,1080],['story','قصة',1920,1080],['wide','بانر',1080,1920]];
+var CDSZ=[['auto','تلقائي',0,1080],['post','طولي',1350,1080],['story','قصة',1920,1080],['wide','بانر',1080,1920]]; /* «مربع» أُلغي: كان مطابقًا للتلقائي */
 function cdSz(){var v='auto';try{v=localStorage.getItem('athar-cdsz')||'auto'}catch(e){}return CDSZ.filter(function(x){return x[0]===v})[0]||CDSZ[0]}
 function cdSt(){var v='night';try{v=localStorage.getItem('athar-cdst')||'night'}catch(e){}return CDST.some(function(x){return x[0]===v})?v:'night'}
 /* لون الزخرفة في البطاقة = لون الموقع المختار (نفس درجة الواجهة)، لا ذهبي ثابت */
@@ -35,10 +35,10 @@ function cdLine(c,l,cx,y,fs,ratio,hf,gd){var ws=l.split(/([ \u00A0]+)/),P=[];for
  var x=cx+tot/2,al=c.textAlign;c.textAlign='right';P.forEach(function(p){var adj=0;if(!p.num){var sh=cdInk(c,p.t,fs);if(sh!==null&&Math.abs(sh-ratio*fs)>fs*.06)adj=sh-ratio*fs}var fc=c.fillStyle;if(p.hl&&gd)c.fillStyle=gd;c.fillText(p.t,x,y-adj);c.fillStyle=fc;x-=p.w+p.sw});c.textAlign=al}
 /* تصميم البطاقة: محراب رفيع يتلاشى للأسفل + توهّج خفيف، بلون الموقع المختار، وبلا سطر المصدر (طلب المالك).
    الخطوط نفس خطوط الموقع: «أثر» والنص بأميري، والعنوان والتسمية بـIBM Plex، والقرآن بخط حفص */
-function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],IW=W>1080?W-560:W-260,c0=document.createElement('canvas').getContext('2d'),
+function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],WB=W>1080,IW=WB?W-820:W-260,c0=document.createElement('canvas').getContext('2d'),
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA,
  rgba=function(a){return T.gd.replace('rgb(','rgba(').replace(')',','+a+')')};
- c0.direction='rtl';var fs,L,lh,top=360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?(W>1080?100:88):76,fmin=Z?20:26;
+ c0.direction='rtl';var fs,L,lh,top=WB?110:360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?104:88,fmin=Z?20:26;
  /* أكبر خط يتسع في المقاس المختار؛ وإن لم يتسع النص حتى بأصغر خط تطول البطاقة بقدره */
  for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
  H=Z?Math.max(Z,Math.min(3000,H)):Math.max(1080,Math.min(3000,H)); /* تلقائي: النص القصير مربع بلا فراغ */
@@ -48,16 +48,18 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],IW=W>1080?W-560
  var g=c.createRadialGradient(W/2,120,20,W/2,120,W*.62);g.addColorStop(0,rgba(dark?.17:.12));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(0,0,W,H);
  /* المحراب: قوسان رفيعان على حواف البطاقة (خارج عمود النص)، يتلاشيان نحو الأسفل */
  var k=document.createElement('canvas');k.width=W;k.height=H;var x=k.getContext('2d');x.strokeStyle=T.gd;
- [[58,2.4,1],[86,1.2,.6]].forEach(function(q){var x0=q[0],x1=W-q[0],t=30+q[0]*.5,sh=(x1-x0)*(W>H?.2:.42);x.beginPath();x.moveTo(x0,H);x.lineTo(x0,t+sh);x.bezierCurveTo(x0,t+sh*.45,W/2-(x1-x0)*.18,t+sh*.12,W/2,t);x.bezierCurveTo(W/2+(x1-x0)*.18,t+sh*.12,x1,t+sh*.45,x1,t+sh);x.lineTo(x1,H);x.lineWidth=q[1];x.globalAlpha=q[2];x.stroke()});
+ /* البانر: محراب عمودي على اليمين فيه «أثر» والعنوان، والنص بجانبه */
+ [[58,2.4,1],[86,1.2,.6]].forEach(function(q){var x0=WB?W-660+q[0]-58:q[0],x1=W-q[0],t=30+q[0]*.5,sh=(x1-x0)*.42;x.beginPath();x.moveTo(x0,H);x.lineTo(x0,t+sh);var mx=(x0+x1)/2;x.bezierCurveTo(x0,t+sh*.45,mx-(x1-x0)*.18,t+sh*.12,mx,t);x.bezierCurveTo(mx+(x1-x0)*.18,t+sh*.12,x1,t+sh*.45,x1,t+sh);x.lineTo(x1,H);x.lineWidth=q[1];x.globalAlpha=q[2];x.stroke()});
  x.globalAlpha=1;x.globalCompositeOperation='destination-in';var m=x.createLinearGradient(0,0,0,H);m.addColorStop(0,'#000');m.addColorStop(Math.min(.6,700/H),'rgba(0,0,0,.8)');m.addColorStop(Math.min(.97,1050/H),'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,W,H);
  c.globalAlpha=dark?.55:.65;c.drawImage(k,0,0);c.globalAlpha=1;
- var y=250;c.font='700 66px '+FA;c.fillStyle=T.gd;c.fillText('أثر',W/2,y);y+=84;
- c.font='500 26px '+FU;c.fillStyle=T.gd;c.globalAlpha=.85;c.fillText(o.label,W/2,y);c.globalAlpha=1;y+=50;
- if(o.title){c.font='600 40px '+FU;c.fillStyle=T.gr;c.fillText(cdWrap(c,o.title,IW)[0]||'',W/2,y);y+=64}
+ var ax=WB?W-(660-58+58)/2-29:W/2,CX=WB?(110+W-720)/2:W/2,y=WB?430:250;c.font='700 '+(WB?84:66)+'px '+FA;c.fillStyle=T.gd;c.fillText('أثر',ax,y);y+=WB?100:84;
+ c.font='500 '+(WB?30:26)+'px '+FU;c.fillStyle=T.gd;c.globalAlpha=.85;c.fillText(o.label,ax,y);c.globalAlpha=1;y+=WB?62:50;
+ if(o.title){c.font='600 '+(WB?40:40)+'px '+FU;c.fillStyle=T.gr;(WB?cdWrap(c,o.title,420).slice(0,2):[cdWrap(c,o.title,IW)[0]||'']).forEach(function(t){c.fillText(t,ax,y);y+=54});y+=10}
+ if(WB)y=top;
  var avail=H-bot-y,blk=L.length*lh;y+=Math.max(36,(avail-blk)/2);
- c.font='400 '+fs+'px '+fam;c.fillStyle=T.tx;c.textBaseline='alphabetic';var wi=0;L.forEach(function(l){var n=l.split(/[ \t]+/).filter(Boolean).length,hf=o.hlw?o.hlw.slice(wi,wi+n):null;wi+=n;cdLine(c,l,W/2,y+lh/2+fs*.32,fs,o.quran?-.07:-.09,hf,T.gd);y+=lh});c.textBaseline='middle';
- c.strokeStyle=T.gd;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(W/2-40,H-150);c.lineTo(W/2+40,H-150);c.stroke();c.globalAlpha=1;
- c.font='400 26px '+FU;c.fillStyle=T.mu;c.fillText('ما ينفعك ويبقى أثره',W/2,H-104);c.font='600 26px '+FU;c.fillStyle=T.gd;c.fillText('atharuk.com',W/2,H-62);
+ c.font='400 '+fs+'px '+fam;c.fillStyle=T.tx;c.textBaseline='alphabetic';var wi=0;L.forEach(function(l){var n=l.split(/[ \t]+/).filter(Boolean).length,hf=o.hlw?o.hlw.slice(wi,wi+n):null;wi+=n;cdLine(c,l,CX,y+lh/2+fs*.32,fs,o.quran?-.07:-.09,hf,T.gd);y+=lh});c.textBaseline='middle';
+ c.strokeStyle=T.gd;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(CX-40,H-150);c.lineTo(CX+40,H-150);c.stroke();c.globalAlpha=1;
+ c.font='400 26px '+FU;c.fillStyle=T.mu;c.fillText('ما ينفعك ويبقى أثره',CX,H-104);c.font='600 26px '+FU;c.fillStyle=T.gd;c.fillText('atharuk.com',CX,H-62);
  return cv}
 var CDO=null;
 function cdRender(){var B=document.getElementById('cdB'),o=CDO;if(!B||!o)return;var st=cdSt(),cv=cdDraw(o),url=cv.toDataURL('image/png');CD={cv:cv,url:url,name:'athar-'+(o.name||'card')+'.png'};
