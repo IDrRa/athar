@@ -38,7 +38,7 @@ function cdLine(c,l,cx,y,fs,ratio,hf,gd){var ws=l.split(/([ \u00A0]+)/),P=[];for
 function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],IW=W>1080?W-560:W-260,c0=document.createElement('canvas').getContext('2d'),
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA,
  rgba=function(a){return T.gd.replace('rgb(','rgba(').replace(')',','+a+')')};
- c0.direction='rtl';var fs,L,lh,top=360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?86:Z?72:66,fmin=Z?20:26;
+ c0.direction='rtl';var fs,L,lh,top=360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?(W>1080?100:88):76,fmin=Z?20:26;
  /* أكبر خط يتسع في المقاس المختار؛ وإن لم يتسع النص حتى بأصغر خط تطول البطاقة بقدره */
  for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
  H=Z?Math.max(Z,Math.min(3000,H)):Math.max(1080,Math.min(3000,H)); /* تلقائي: النص القصير مربع بلا فراغ */

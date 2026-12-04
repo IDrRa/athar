@@ -61,7 +61,8 @@ function tpick(k){var A=Object.keys(ALL).map(function(x){return ALL[x]}).filter(
 
 /* رابط المشاركة: يفتح العنصر نفسه داخل أثر */
 function pgUrl(o){var m=/^quran-(\d+)-(\d+)$/.exec(o.id||'');if(m)return SITE+'quran/'+m[1]+'/'+m[2];if(o.type==='dhikr'){var L=rdList('dhikr',o.category),k=L.indexOf(o);return k<0?'':SITE+'adhkar/'+o.category+'/'+(k+1)}if(o.type==='dua')return SITE+'dua/'+o.id;return ''}
-function stext(o){var r=[];if(o.title)r.push(o.title);r.push(o.text);if(o.fawaid&&o.fawaid.length)r.push('من فوائد الحديث:\n'+o.fawaid.map(function(f,i){return (i+1)+'- '+f}).join('\n'));if(o.source&&o.source!==NS&&(o.reference||'').indexOf(o.source)!==0)r.push('المصدر: '+o.source);if(o.reference&&o.reference!==NS)r.push('المرجع: '+o.reference);if(o.count)r.push('التكرار: '+o.count);r.push('— أثر');return r.join('\n')}
+/* ns: عند المشاركة لا يظهر سطر المصدر والمرجع (طلب المالك 2026-12-04)؛ النسخ يبقى بمصدره */
+function stext(o,ns){var r=[];if(o.title)r.push(o.title);r.push(o.text);if(o.fawaid&&o.fawaid.length)r.push('من فوائد الحديث:\n'+o.fawaid.map(function(f,i){return (i+1)+'- '+f}).join('\n'));if(!ns&&o.source&&o.source!==NS&&(o.reference||'').indexOf(o.source)!==0)r.push('المصدر: '+o.source);if(!ns&&o.reference&&o.reference!==NS)r.push('المرجع: '+o.reference);if(o.count)r.push('التكرار: '+o.count);r.push('— أثر');return r.join('\n')}
 var DK=[['quran','أدعية قرآنية','من دعاء المؤمنين في القرآن الكريم'],['prophets','أدعية الأنبياء','كما وردت في القرآن الكريم'],['sunnah','أدعية النبي ﷺ','جوامع من دعائه ﷺ الصحيح لكل وقت'],['general','أدعية عامة','في المواقف والأحوال اليومية']],RC={},RS=null;
 function ndh(n){return n===1?'ذكر واحد':n===2?'ذكران':n<=10?ar(n)+' أذكار':ar(n)+' ذكرًا'}
 function nds(n){return n===1?'دعاء واحد':n===2?'دعاءان':n<=10?ar(n)+' أدعية':ar(n)+' دعاءً'}
@@ -169,7 +170,7 @@ function jmCtx(b){return !!(RS&&RS.base.indexOf('/dua/jumua')===0&&b&&b.closest(
 /* داخل قسم «الصلاة على النبي ﷺ»: النسخ والمشاركة والبطاقة تأخذ الذكر كما يظهر في القسم (بلا عنوان «أذكار الصباح» أو «بعد التشهد») ورابطه رابط القسم */
 function slCtx(b){return !!(RS&&RS.base==='/salawat'&&b&&b.closest('.rd'))}
 function slItem(id){return SLW().filter(function(x){return x.id===id})[0]||null}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var o=ALL[b.dataset.id]||TQ[b.dataset.id];if(!o)return;var jm=jmCtx(b),sl=slCtx(b)&&slItem(o.id),x=stext(jm?Object.assign({},o,{title:''}):sl?Object.assign({},sl,{title:''}):o);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var o=ALL[b.dataset.id]||TQ[b.dataset.id];if(!o)return;var jm=jmCtx(b),sl=slCtx(b)&&slItem(o.id),x=stext(jm?Object.assign({},o,{title:''}):sl?Object.assign({},sl,{title:''}):o,b.dataset.a==='share');
 if(b.dataset.a==='share'){var su=jm?SITE+'dua/jumua':sl?SITE+'salawat':pgUrl(o);if(navigator.share){var sd={title:'أثر',text:x};if(su)sd.url=su;navigator.share(sd).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(su?x+'\n'+su:x).then(function(){toast('المشاركة غير متاحة هنا، نُسخ النص بدلًا منها')},function(){toast('تعذرت المشاركة')})}else toast('تعذرت المشاركة')}
 else if(navigator.clipboard){navigator.clipboard.writeText(x).then(function(){toast('تم النسخ')},function(){toast('تعذر النسخ')})}else toast('تعذر النسخ')});
 /* Phase 3 — search engine: independent of the data source; reads only ALL (the Phase 2 content model) */
