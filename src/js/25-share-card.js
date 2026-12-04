@@ -38,7 +38,8 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=1080,IW=W-260,c0=document
  c0.direction='rtl';var fs=66,L,lh,top=360+(o.title?60:0),bot=190,H;
  for(;fs>=26;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=1350)break}
  H=Math.max(1080,Math.min(3000,H)); /* short texts get a square card, no empty band */
- var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
+ /* تُرسم بضعف الدقة (٢١٦٠ بكسل عرضًا) لتبقى الحروف والتشكيل حادة بعد ضغط واتساب وعند التكبير */
+ var K=2,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;var c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
  var g=c.createRadialGradient(W/2,120,20,W/2,120,W*.62);g.addColorStop(0,rgba(dark?.17:.12));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(0,0,W,H);
  /* المحراب: قوسان رفيعان على حواف البطاقة (خارج عمود النص)، يتلاشيان نحو الأسفل */
