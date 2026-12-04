@@ -1,8 +1,8 @@
 /* ===== v16 «بطاقة»: image card drawn on a canvas ===== */
 var CD=null,cdOpener=null;
 var CDST=[['night','ليلي'],['paper','ورقي']];
-/* مقاس البطاقة (طلب المالك 2026-12-04): تلقائي (مربع أو أطول حسب النص)، مربع، طولي ٤:٥، قصة ٩:١٦ */
-var CDSZ=[['auto','تلقائي',0],['sq','مربع',1080],['post','طولي',1350],['story','قصة',1920]];
+/* مقاس البطاقة (طلب المالك 2026-12-04): تلقائي (مربع أو أطول حسب النص)، مربع، طولي ٤:٥، قصة ٩:١٦، بانر ١٦:٩ — [المعرف، الاسم، الارتفاع، العرض] */
+var CDSZ=[['auto','تلقائي',0,1080],['sq','مربع',1080,1080],['post','طولي',1350,1080],['story','قصة',1920,1080],['wide','بانر',1080,1920]];
 function cdSz(){var v='auto';try{v=localStorage.getItem('athar-cdsz')||'auto'}catch(e){}return CDSZ.filter(function(x){return x[0]===v})[0]||CDSZ[0]}
 function cdSt(){var v='night';try{v=localStorage.getItem('athar-cdst')||'night'}catch(e){}return CDST.some(function(x){return x[0]===v})?v:'night'}
 /* لون الزخرفة في البطاقة = لون الموقع المختار (نفس درجة الواجهة)، لا ذهبي ثابت */
@@ -35,7 +35,7 @@ function cdLine(c,l,cx,y,fs,ratio,hf,gd){var ws=l.split(/([ \u00A0]+)/),P=[];for
  var x=cx+tot/2,al=c.textAlign;c.textAlign='right';P.forEach(function(p){var adj=0;if(!p.num){var sh=cdInk(c,p.t,fs);if(sh!==null&&Math.abs(sh-ratio*fs)>fs*.06)adj=sh-ratio*fs}var fc=c.fillStyle;if(p.hl&&gd)c.fillStyle=gd;c.fillText(p.t,x,y-adj);c.fillStyle=fc;x-=p.w+p.sw});c.textAlign=al}
 /* تصميم البطاقة: محراب رفيع يتلاشى للأسفل + توهّج خفيف، بلون الموقع المختار، وبلا سطر المصدر (طلب المالك).
    الخطوط نفس خطوط الموقع: «أثر» والنص بأميري، والعنوان والتسمية بـIBM Plex، والقرآن بخط حفص */
-function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=1080,IW=W-260,c0=document.createElement('canvas').getContext('2d'),
+function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],IW=W>1080?W-560:W-260,c0=document.createElement('canvas').getContext('2d'),
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA,
  rgba=function(a){return T.gd.replace('rgb(','rgba(').replace(')',','+a+')')};
  c0.direction='rtl';var fs,L,lh,top=360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?86:Z?72:66,fmin=Z?20:26;
@@ -48,7 +48,7 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=1080,IW=W-260,c0=document
  var g=c.createRadialGradient(W/2,120,20,W/2,120,W*.62);g.addColorStop(0,rgba(dark?.17:.12));g.addColorStop(1,rgba(0));c.fillStyle=g;c.fillRect(0,0,W,H);
  /* المحراب: قوسان رفيعان على حواف البطاقة (خارج عمود النص)، يتلاشيان نحو الأسفل */
  var k=document.createElement('canvas');k.width=W;k.height=H;var x=k.getContext('2d');x.strokeStyle=T.gd;
- [[58,2.4,1],[86,1.2,.6]].forEach(function(q){var x0=q[0],x1=W-q[0],t=30+q[0]*.5,sh=(x1-x0)*.42;x.beginPath();x.moveTo(x0,H);x.lineTo(x0,t+sh);x.bezierCurveTo(x0,t+sh*.45,W/2-(x1-x0)*.18,t+sh*.12,W/2,t);x.bezierCurveTo(W/2+(x1-x0)*.18,t+sh*.12,x1,t+sh*.45,x1,t+sh);x.lineTo(x1,H);x.lineWidth=q[1];x.globalAlpha=q[2];x.stroke()});
+ [[58,2.4,1],[86,1.2,.6]].forEach(function(q){var x0=q[0],x1=W-q[0],t=30+q[0]*.5,sh=(x1-x0)*(W>H?.2:.42);x.beginPath();x.moveTo(x0,H);x.lineTo(x0,t+sh);x.bezierCurveTo(x0,t+sh*.45,W/2-(x1-x0)*.18,t+sh*.12,W/2,t);x.bezierCurveTo(W/2+(x1-x0)*.18,t+sh*.12,x1,t+sh*.45,x1,t+sh);x.lineTo(x1,H);x.lineWidth=q[1];x.globalAlpha=q[2];x.stroke()});
  x.globalAlpha=1;x.globalCompositeOperation='destination-in';var m=x.createLinearGradient(0,0,0,H);m.addColorStop(0,'#000');m.addColorStop(Math.min(.6,700/H),'rgba(0,0,0,.8)');m.addColorStop(Math.min(.97,1050/H),'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,W,H);
  c.globalAlpha=dark?.55:.65;c.drawImage(k,0,0);c.globalAlpha=1;
  var y=250;c.font='700 66px '+FA;c.fillStyle=T.gd;c.fillText('أثر',W/2,y);y+=84;
