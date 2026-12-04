@@ -9,9 +9,11 @@ function cdSt(){var v='night';try{v=localStorage.getItem('athar-cdst')||'night'}
 function cdAcc(v){try{var i=document.createElement('i');i.style.color='var('+v+')';i.style.display='none';document.body.appendChild(i);var c=getComputedStyle(i).color;i.remove();var m=/(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(c);return m?[+m[1],+m[2],+m[3]]:null}catch(e){return null}}
 function cdMix(a,b,t){return 'rgb('+a.map(function(x,i){return Math.round(x*t+b[i]*(1-t))}).join(',')+')'}
 function cdTok(st){st=st||cdSt();var ac=cdAcc('--acc')||[201,165,96],tx=cdAcc('--goldtx')||ac;
+ /* «أسود وأبيض»: الخلفية سوداء صافية أو بيج كما كانت — لمسة الذهبي كانت تجعل الأسود بنّيًا */
+ var mono=document.documentElement.getAttribute('data-accent')==='mono';
  /* الخلفية تأخذ لمسة من لون الموقع المختار، فتختلف البطاقة مع كل لون (طلب المالك 2026-12-04) */
- if(st==='paper')return{st:st,bg:cdMix(ac,[246,240,229],.13),sf:'#f8f3e8',tx:'#1d1a14',mu:'#6f6655',gr:'#1d1a14',gd:cdMix(ac,[29,26,20],.75),ln:'#d8ccb3'};
- return{st:st,bg:cdMix(ac,[10,10,9],.13),sf:st==='arch'?'#0b0a08':'#111110',tx:'#f4efe4',mu:'#a49c8c',gr:'#f4efe4',gd:(.2126*tx[0]+.7152*tx[1]+.0722*tx[2]>120?'rgb('+tx.join(',')+')':cdMix(ac,[244,239,228],.62)),ln:'#2a2721'}} /* بطاقة داكنة والموقع فاتح: درجة أفتح تُقرأ على الأسود */
+ if(st==='paper')return{st:st,bg:mono?'#f4eee2':cdMix(ac,[246,240,229],.13),sf:'#f8f3e8',tx:'#1d1a14',mu:'#6f6655',gr:'#1d1a14',gd:cdMix(ac,[29,26,20],.75),ln:'#d8ccb3'};
+ return{st:st,bg:mono?'#0a0a09':cdMix(ac,[6,6,6],.075),sf:st==='arch'?'#0b0a08':'#111110',tx:'#f4efe4',mu:'#a49c8c',gr:'#f4efe4',gd:(.2126*tx[0]+.7152*tx[1]+.0722*tx[2]>120?'rgb('+tx.join(',')+')':cdMix(ac,[244,239,228],.62)),ln:'#2a2721'}} /* بطاقة داكنة والموقع فاتح: درجة أفتح تُقرأ على الأسود */
 /* words are split on plain spaces only, so an ayah number joined to its ayah with a no-break space never starts a line.
    Lines are balanced: the same number of lines as filling greedily, with even lengths. */
 function cdWrap(c,t,w){var out=[];String(t).replace(/\r\n?/g,'\n').split('\n').forEach(function(par){var ws=par.split(/[ \t]+/).filter(Boolean);if(!ws.length)return;
