@@ -19,12 +19,13 @@ function mbody(p,sg){var d=MD[p],sr=sg.map(function(g){var V=QV(g[0]),t=[];for(v
   if(r[0]==='b'){h+='<div class="ml mb" aria-hidden="true" style="font-family:\'QF'+(r[2]||d.f)+'\'">'+esc(r[1]||'')+'</div>';return}
   h+='<div class="ml">'+r.map(function(t){var q=t[1]+'_'+t[2];if(t[3]===2)return '<span class="mw mq" aria-hidden="true">'+esc(t[0])+'</span>';var hc=hzCls(t[1],t[2]);return t[3]?'<button class="mw mvn'+hc+'" id="v'+q+'" data-q="'+q+'" aria-pressed="false" aria-label="خيارات الآية '+ar(t[2])+'">'+esc(t[0])+'</button>':'<span class="mw'+hc+'" data-q="'+q+'" aria-hidden="true">'+esc(t[0])+'</span>'}).join('')+'</div>'});
  return h+'</div>'}
-function mfit1(g){var b=g.querySelector('.mbody');if(!b)return;var W=b.clientWidth;if(!W)return;var p=+g.dataset.p,ls=[].slice.call(b.querySelectorAll('.ml:not(.mh):not(.mb)')),key=p+'|'+W+'|'+qvh(),c=MFC[key];
+function mfit1(g){var b=g.querySelector('.mbody');if(!b)return;b.style.maxWidth='';var W=b.clientWidth;if(!W)return;var p=+g.dataset.p,ls=[].slice.call(b.querySelectorAll('.ml:not(.mh):not(.mb)')),key=p+'|'+W+'|'+qvh(),c=MFC[key];
  if(!c){b.style.setProperty('--mfs','20px');b.style.setProperty('--mrh','40px');ls.forEach(function(l){l.classList.remove('c')});
   var ws=ls.map(function(l){var s=0;[].forEach.call(l.children,function(x){s+=x.getBoundingClientRect().width});return s}),mx=Math.max.apply(null,ws.concat([1])),
   ft=g.querySelector('.qft'),fh=ft?ft.getBoundingClientRect().height:60,rows=b.children.length,wp=parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom)||14,avail=qvh()-Math.max(0,b.getBoundingClientRect().top)-fh-wp-12,
   fs=Math.max(12,p<3?Math.min(20*W/(mx*1.2),avail/15/1.55*1.08):Math.min(20*W/mx*.985,avail/rows/1.55,46)),rh=p<3?fs*2.2:Math.max(fs*1.55,Math.min(avail/rows,fs*2.4));
-  c=MFC[key]={fs:fs,rh:rh,cs:ws.map(function(w){return p<3||w<mx*.8})}}
+  c=MFC[key]={fs:fs,rh:rh,bw:Math.ceil(mx*fs/20/(p<3?1:.985))+2,cs:ws.map(function(w){return p<3||w<mx*.8})}}
+ /* الشاشة العريضة: السطر بعرض الخط لا بعرض الشاشة */if(p>2&&c.bw<W-8)b.style.maxWidth=c.bw+'px';
  b.style.setProperty('--mfs',c.fs.toFixed(2)+'px');b.style.setProperty('--mrh',c.rh.toFixed(2)+'px');ls.forEach(function(l,i){l.classList.toggle('c',!!c.cs[i])})}
 
 /* v29: ready-made neighbour pages for smooth swiping */
