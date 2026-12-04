@@ -1,6 +1,9 @@
 /* ===== v16 «بطاقة»: image card drawn on a canvas ===== */
 var CD=null,cdOpener=null;
 var CDST=[['night','ليلي'],['paper','ورقي']];
+/* مقاس البطاقة (طلب المالك 2026-12-04): تلقائي (مربع أو أطول حسب النص)، مربع، طولي ٤:٥، قصة ٩:١٦ */
+var CDSZ=[['auto','تلقائي',0],['sq','مربع',1080],['post','طولي',1350],['story','قصة',1920]];
+function cdSz(){var v='auto';try{v=localStorage.getItem('athar-cdsz')||'auto'}catch(e){}return CDSZ.filter(function(x){return x[0]===v})[0]||CDSZ[0]}
 function cdSt(){var v='night';try{v=localStorage.getItem('athar-cdst')||'night'}catch(e){}return CDST.some(function(x){return x[0]===v})?v:'night'}
 /* لون الزخرفة في البطاقة = لون الموقع المختار (نفس درجة الواجهة)، لا ذهبي ثابت */
 function cdAcc(v){try{var i=document.createElement('i');i.style.color='var('+v+')';i.style.display='none';document.body.appendChild(i);var c=getComputedStyle(i).color;i.remove();var m=/(\d+)[, ]+(\d+)[, ]+(\d+)/.exec(c);return m?[+m[1],+m[2],+m[3]]:null}catch(e){return null}}
@@ -35,9 +38,10 @@ function cdLine(c,l,cx,y,fs,ratio,hf,gd){var ws=l.split(/([ \u00A0]+)/),P=[];for
 function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=1080,IW=W-260,c0=document.createElement('canvas').getContext('2d'),
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA,
  rgba=function(a){return T.gd.replace('rgb(','rgba(').replace(')',','+a+')')};
- c0.direction='rtl';var fs=66,L,lh,top=360+(o.title?60:0),bot=190,H;
- for(;fs>=26;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=1350)break}
- H=Math.max(1080,Math.min(3000,H)); /* short texts get a square card, no empty band */
+ c0.direction='rtl';var fs,L,lh,top=360+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?86:Z?72:66,fmin=Z?20:26;
+ /* أكبر خط يتسع في المقاس المختار؛ وإن لم يتسع النص حتى بأصغر خط تطول البطاقة بقدره */
+ for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
+ H=Z?Math.max(Z,Math.min(3000,H)):Math.max(1080,Math.min(3000,H)); /* تلقائي: النص القصير مربع بلا فراغ */
  /* تُرسم بضعف الدقة (٢١٦٠ بكسل عرضًا) لتبقى الحروف والتشكيل حادة بعد ضغط واتساب وعند التكبير */
  var K=2,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;var c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
@@ -58,8 +62,10 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=1080,IW=W-260,c0=document
 var CDO=null;
 function cdRender(){var B=document.getElementById('cdB'),o=CDO;if(!B||!o)return;var st=cdSt(),cv=cdDraw(o),url=cv.toDataURL('image/png');CD={cv:cv,url:url,name:'athar-'+(o.name||'card')+'.png'};
  B.innerHTML='<img src="'+url+'" alt="بطاقة: '+esc(o.text.slice(0,80))+'…">';
- var ch=document.getElementById('cdSt');if(ch)ch.innerHTML=CDST.map(function(x){return '<button type="button" class="chip" data-cdst="'+x[0]+'" aria-pressed="'+(x[0]===st)+'">'+x[1]+'</button>'}).join('')}
+ var ch=document.getElementById('cdSt');if(ch)ch.innerHTML=CDST.map(function(x){return '<button type="button" class="chip" data-cdst="'+x[0]+'" aria-pressed="'+(x[0]===st)+'">'+x[1]+'</button>'}).join('');
+ var sz=cdSz()[0],cz=document.getElementById('cdSz');if(cz)cz.innerHTML=CDSZ.map(function(x){return '<button type="button" class="chip" data-cdsz="'+x[0]+'" aria-pressed="'+(x[0]===sz)+'">'+x[1]+'</button>'}).join('')}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-cdst]');if(!b)return;try{localStorage.setItem('athar-cdst',b.dataset.cdst)}catch(x){}cdRender()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-cdsz]');if(!b)return;try{localStorage.setItem('athar-cdsz',b.dataset.cdsz)}catch(x){}cdRender()});
 function cdOpen(o){var bk=document.getElementById('cardS');if(!bk)return;cdOpener=document.activeElement;bk.hidden=false;var B=document.getElementById('cdB');B.innerHTML='<p class="tfmsg" role="status">جارٍ تجهيز البطاقة…</p>';
  var fam=o.quran?'"KFGQPC Hafs"':'"Amiri"',ld=function(f){try{return document.fonts.load(f,o.text.slice(0,200)).catch(function(){})}catch(x){return Promise.resolve()}};
  Promise.all([ld('48px '+fam),ld('700 60px "Amiri"'),ld('30px "IBM Plex Sans Arabic"'),ld('600 40px "IBM Plex Sans Arabic"'),ld('500 26px "IBM Plex Sans Arabic"')]).then(function(){
