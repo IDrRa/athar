@@ -1795,7 +1795,7 @@ function cdLine(c,l,cx,y,fs,ratio,hf,gd){var ws=l.split(/([ \u00A0]+)/),P=[];for
    الخطوط نفس خطوط الموقع: «أثر» والنص بأميري، والعنوان والتسمية بـIBM Plex، والقرآن بخط حفص */
 function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],WB=W>1080,IW=WB?W-420:W-260,c0=document.createElement('canvas').getContext('2d'),
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA;
- c0.direction='rtl';var fs,L,lh,top=WB?(o.title?300:240):310+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?104:88,fmin=Z?20:26;
+ c0.direction='rtl';var fs,L,lh,top=WB?(o.title?290:230):300+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?104:88,fmin=Z?20:26;
  /* أكبر خط يتسع في المقاس المختار؛ وإن لم يتسع النص حتى بأصغر خط تطول البطاقة بقدره */
  for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
  H=Z?Math.max(Z,Math.min(3000,H)):Math.max(1080,Math.min(3000,H)); /* تلقائي: النص القصير مربع بلا فراغ */
@@ -1803,8 +1803,7 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],WB=W>1080,IW=WB
  var K=2,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;var c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
  /* بلا إطار ولا خطوط ولا توهّج (اختيار المالك 2026-12-04): لون صافٍ، و«أثر» فوق، والنص هو البطل */
- var ax=W/2,CX=W/2,y=WB?140:200;c.font='700 '+(WB?60:66)+'px '+FA;c.fillStyle=T.gd;c.fillText('أثر',ax,y);y+=WB?70:84;
- c.font='500 26px '+FU;c.fillStyle=T.gd;c.globalAlpha=.85;c.fillText(o.label,ax,y);c.globalAlpha=1;y+=WB?46:50;
+ var ax=W/2,CX=W/2,y=WB?140:200;c.font='700 '+(WB?60:66)+'px '+FA;c.fillStyle=T.gd;c.fillText('أثر',ax,y);y+=WB?84:100; /* بلا سطر النوع (ذكر/دعاء/آية) تحت «أثر» — طلب المالك 2026-12-04 */
  if(o.title){c.font='600 40px '+FU;c.fillStyle=T.gr;c.fillText(cdWrap(c,o.title,IW)[0]||'',ax,y);y+=64}
  var avail=H-bot-y,blk=L.length*lh;y+=Math.max(36,(avail-blk)/2);
  c.font='400 '+fs+'px '+fam;c.fillStyle=T.tx;c.textBaseline='alphabetic';var wi=0;L.forEach(function(l){var n=l.split(/[ \t]+/).filter(Boolean).length,hf=o.hlw?o.hlw.slice(wi,wi+n):null;wi+=n;cdLine(c,l,CX,y+lh/2+fs*.32,fs,o.quran?-.07:-.09,hf,T.gd);y+=lh});c.textBaseline='middle';
