@@ -98,7 +98,7 @@ return '<div class="rd"><h1 class="sr">'+RS.title+'</h1><div class="rdtop"><a cl
 +'<article class="rdc" data-swipe>'+tt+rdnar(o)+'<p class="rdx'+(o.kind==='quran'||o.kind==='prophets'?' rq':'')+(o.text.length>380?' s':o.text.length>170?' m':'')+'" lang="ar">'+rdtx(o)+'</p>'
 +(gen?'<p class="note">دعاء عام: ليس حديثًا ولا من المأثور.</p>':'')
 +(o.fawaid&&o.fawaid.length?'<div class="rdf"><h4>من فوائد الحديث</h4><ol>'+o.fawaid.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ol></div>':'')
-+(n?'<div class="rdn"><button class="rdb'+(done?' done':'')+'" data-rd="tick" aria-label="'+(done?'تم — ':'')+'عدّ التكرار: '+ar(c)+' من '+ar(n)+'"><b>'+(done?'<span aria-hidden="true">✓</span>':ar(c))+'</b> <small>'+(done?'تم':'من '+ar(n))+'</small></button>'+(c?'<button class="rdr" data-rd="reset">إعادة العدّ</button>':'')+'</div>':'')
++(n?'<div class="rdn"><button class="rdb'+(done?' done':'')+'" style="--p:'+(n?Math.min(1,c/n):0)+'" data-rd="tick" aria-label="'+(done?'تم — ':'')+'عدّ التكرار: '+ar(c)+' من '+ar(n)+'"><b>'+(done?'<span aria-hidden="true">✓</span>':ar(c))+'</b> <small>'+(done?'تم':'من '+ar(n))+'</small></button>'+(c?'<button class="rdr" data-rd="reset">إعادة العدّ</button>':'')+'</div>':'')
 +(src.length?'<p class="rds">'+src.join(' · ')+'</p>':'')
 +'<div class="rdact"><button class="btn" data-a="copy" data-id="'+o.id+'">نسخ</button><button class="btn" data-a="share" data-id="'+o.id+'">مشاركة</button><button class="btn" data-cdid="'+o.id+'">بطاقة</button></div></article>'
 +'<div class="rdnav"><button class="btn" data-rd="prev"'+(i?'':' disabled')+'>'+CHV+'السابق</button><button class="btn primary'+(done||!n?'':' soft')+'" data-rd="next">'+(last?'إنهاء':'التالي')+(last?'':CHL)+'</button></div></div>'}
@@ -109,7 +109,7 @@ function rdDraw(sc){V.innerHTML=rdHtml();if(sc)window.scrollTo(0,0)}
 function rdGo(k){if(!RS)return;if(k>=RS.L.length){nav('#'+RS.back);return}if(k<0)return;RS.i=k;try{history.replaceState(null,'','#'+RS.base+'/'+(k+1))}catch(e){}rdDraw(true);live(ar(RS.i+1)+' من '+ar(RS.L.length))}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rd]');if(!b||!RS)return;var a=b.dataset.rd,o=RS.L[RS.i];
 if(a==='next')rdGo(RS.i+1);else if(a==='prev')rdGo(RS.i-1);
-else if(a==='tick'){var n=cnum(o);RC[o.id]=Math.min(n,(RC[o.id]||0)+1);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}rdDraw(false);var t=V.querySelector('[data-rd=tick]');if(t)t.focus({preventScroll:true})}
+else if(a==='tick'){var n=cnum(o),pv=Math.min(1,(RC[o.id]||0)/n);RC[o.id]=Math.min(n,(RC[o.id]||0)+1);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}rdDraw(false);var t=V.querySelector('[data-rd=tick]');if(t){t.focus({preventScroll:true});/* حلقة العدّ: تمتلئ من القيمة السابقة إلى الجديدة */var nv=t.style.getPropertyValue('--p');t.style.setProperty('--p',pv);t.classList.add('tk');requestAnimationFrame(function(){requestAnimationFrame(function(){t.style.setProperty('--p',nv)})})}}
 else if(a==='reset'){RC[o.id]=0;rdDraw(false)}});
 var SX=0,SY=0;
 document.addEventListener('touchstart',function(e){var t=e.target.closest('[data-swipe]');if(!t||e.touches.length!==1){SX=null;return}SX=e.touches[0].clientX;SY=e.touches[0].clientY},{passive:true});

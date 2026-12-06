@@ -217,3 +217,10 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 /* the search bar shows on the home page and the search page only */
 body:not(.home):not(.srch) .search{display:none}
 textarea{font:inherit}
+
+/* حلقة العدّ: تمتلئ بلون الزخرفة مع كل ضغطة (طلب المالك 2026-12-06) */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.rdb{position:relative;border-color:transparent}
+.rdb::before{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--gold) calc(var(--p)*1turn),color-mix(in srgb,var(--text) 16%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));transition:--p .45s cubic-bezier(.2,.8,.2,1)}
+.rdb.done::before{display:none}
+.rdb.tk b{animation:rdpop .28s ease}@keyframes rdpop{from{transform:scale(.8);opacity:.4}to{transform:none;opacity:1}}
