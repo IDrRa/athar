@@ -85,3 +85,4 @@
 .dgt .tile b{font-size:1.05rem;line-height:1.5}
 .dgt .tile span{margin-top:4px}
 
+.apsh{max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
