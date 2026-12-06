@@ -158,7 +158,10 @@ HS.forEach(function(s){s.hidden=!home});V.hidden=home;V.innerHTML=h;try{atPost(a
 if(home)try{kmHomeRender();ocRender();insHomeRender();nowRender()}catch(x){}try{hbRender()}catch(x){}document.title=home?'أثر — ما ينفعك ويبقى أثره':t+' | أثر';var md=$('meta[name=description]');if(md)md.content=d;
 var nb=document.querySelectorAll('nav button');nb.forEach(function(x,i){x.removeAttribute('aria-current');if(i===(home?0:a in NAVMAP?NAVMAP[a]:-1))x.setAttribute('aria-current','page')});
 SEOX(a);window.scrollTo(0,0);QJ(a,p);qfit();if(QPS)qhint();if(!home&&!QS){V.setAttribute('tabindex','-1');try{V.focus({preventScroll:true})}catch(e){}}}
-function toast(m){var e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2000)}
+function toast(m){var e=$('#toast'),k=/^(تعذ|حدث خطأ|لا يوجد|أدخل|رقم الآية|البطاقة تتسع)/.test(m)?'x':/(تم |نُسخ|حُذف|أُضيف|أتممت|عاد الاتصال)/.test(m)?'ok':'';
+ /* تنزلق من تحت، ومعها علامة ترتسم: ✓ للنجاح و! للتعذّر */
+ e.innerHTML=(k?'<svg class="tki '+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(k==='ok'?'M5 12.5l4.5 4.5L19 7.5':'M12 6.5v7.5M12 18h.01')+'"/></svg>':'')+'<span></span>';e.lastChild.textContent=m;
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2200)}
 function rebind(el,fn){var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);c.addEventListener(c.tagName==='FORM'?'submit':'click',fn);return c}
 var R=['/quran','/adhkar','/dua','/waqfa'];
 document.querySelectorAll('.list .row').forEach(function(b,i){rebind(b,function(){nav('#'+R[i])})});
