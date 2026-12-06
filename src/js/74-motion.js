@@ -53,3 +53,16 @@ var RDB={b:'',w:null};(function(){var v=document.getElementById('view');if(!v)re
 function stCount(){if(rmOn())return;document.querySelectorAll('#view .st-g b').forEach(function(b){var n=+String(b.textContent).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632});if(!(n>0)||b.dataset.cu)return;b.dataset.cu=1;var t0=performance.now(),D=Math.min(900,350+n*25);
  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);b.textContent=ar(Math.round(n*e));if(k<1)requestAnimationFrame(f)})(t0)})}
 (function(){var v=document.getElementById('view');if(v)new MutationObserver(function(){setTimeout(stCount,0)}).observe(v,{childList:true})})();
+/* قوائم الأدعية: ضغطة مطوّلة على صف تُظهر أول نصه في بطاقة صغيرة؛ الضغط على البطاقة يفتحه، والضغط خارجها يغلقها */
+function pvItem(h){var m=h.match(/^\/dua\/(general|now)\/([a-z]+)\/(\d+)$/);if(!m)return null;var L=m[1]==='general'?dgL(m[2]):dnL(m[2]);return L&&L[+m[3]-1]||null}
+(function(){var T=null,x0=0,y0=0,a0=null,pv=null,eat=false;
+ function close(){if(pv){var p=pv;pv=null;p.classList.remove('on');setTimeout(function(){p.remove()},200)}}
+ function show(a){var o=pvItem(a.getAttribute('href'));if(!o)return;close();var t=String(o.text||'').replace(/\s+/g,' ').trim(),c=t.length>190?t.slice(0,190).replace(/\s+\S*$/,'')+' …':t;
+  var d=document.createElement('div');d.className='lpv';d.setAttribute('role','dialog');d.setAttribute('aria-label','معاينة');d.innerHTML='<p></p><small>اضغط لفتحه</small>';d.firstChild.textContent=c;d.dataset.href=a.getAttribute('href');document.body.appendChild(d);
+  var r=a.getBoundingClientRect(),h=d.offsetHeight,top=r.top-h-10;if(top<12)top=Math.min(innerHeight-h-12,r.bottom+10);d.style.top=top+'px';pv=d;requestAnimationFrame(function(){d.classList.add('on')});eat=true}
+ document.addEventListener('touchstart',function(e){if(!pv)eat=false;var a=e.target.closest&&e.target.closest('#view a[href^="/dua/general/"],#view a[href^="/dua/now/"]');if(pv&&!e.target.closest('.lpv')){close();eat=true;return}if(!a||e.touches.length!==1)return;a0=a;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(T);T=setTimeout(function(){if(a0)show(a0)},450)},{passive:true});
+ document.addEventListener('touchmove',function(e){if(!a0)return;if(Math.abs(e.touches[0].clientX-x0)>10||Math.abs(e.touches[0].clientY-y0)>10){clearTimeout(T);a0=null}},{passive:true});
+ document.addEventListener('touchend',function(){clearTimeout(T);a0=null},{passive:true});
+ document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('.lpv');if(p){e.preventDefault();e.stopPropagation();var h=p.dataset.href;close();nav('#'+h);return}if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('#view a[href^="/dua/general/"],#view a[href^="/dua/now/"]'))e.preventDefault()});
+ addEventListener('scroll',close,{passive:true});addEventListener('hashchange',close);addEventListener('popstate',close)})();
