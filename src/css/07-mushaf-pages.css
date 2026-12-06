@@ -46,3 +46,11 @@ html[data-qz="2"] .qpg:not(.fit) .qt,html[data-qz="3"] .qpg:not(.fit) .qt,html[d
 .qsj:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sjd{padding:12px 0;border-bottom:1px solid var(--line)}.sjd:last-child{border-bottom:0}
 .sjt{font:400 calc(1.3rem*var(--rdk,1))/2 var(--ar);margin:0 0 6px}
+
+/* v40 صفحتان متقابلتان في الشاشة العريضة (الآيباد بالعرض) */
+html.qspw body.qon .wrap{max-width:1600px}
+.mspr{display:flex;justify-content:center;align-items:flex-start;gap:clamp(28px,4vw,72px)}
+.mcol{flex:1 1 0;min-width:0;text-align:center}
+.mcol>.mbody{text-align:initial}
+.mcol>.qcap{margin-top:8px}
+.qpg.msp[data-p="1"]>.mspr,.qpg.msp[data-p="2"]>.mspr{margin-block:auto}
