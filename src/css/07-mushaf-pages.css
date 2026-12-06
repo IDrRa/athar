@@ -4,7 +4,7 @@ html[data-qz="2"] .qpg:not(.fit) .qt,html[data-qz="3"] .qpg:not(.fit) .qt,html[d
 
 /* v26 Madinah mushaf pages */
 .qpg.mus{min-height:0}
-.mbody{font-size:var(--mfs,22px);direction:rtl;margin:4px auto 0;color:var(--text)}
+.mbody{font-size:var(--mfs,22px);direction:rtl;margin:4px 0 0;color:var(--text)}
 .ml{display:flex;justify-content:space-between;align-items:center;height:var(--mrh,2.1em);white-space:nowrap;line-height:1}
 .ml.c{justify-content:center;gap:.18em}
 .mw{display:inline-block;font:inherit;color:inherit;line-height:1;padding:0;margin:0;border:0;background:none;border-radius:.18em;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -54,3 +54,6 @@ html.qspw body.qon .wrap{max-width:1600px}
 .mcol>.mbody{text-align:initial}
 .mcol>.qcap{margin-top:8px}
 .qpg.msp[data-p="1"]>.mspr,.qpg.msp[data-p="2"]>.mspr{margin-block:auto}
+
+/* التضييق فقط حين يُحدَّد عرض السطر؛ وإلا تمتد الصفحة بعرضها (صفحتا الفاتحة وأول البقرة في عمود مرن) */
+.mbody[style*="max-width"]{margin-inline:auto}
