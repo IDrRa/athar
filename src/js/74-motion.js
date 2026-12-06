@@ -18,3 +18,15 @@ var HIN=false;function homeIn(){var on=document.body.classList.contains('home');
  var q=document.getElementById('q'),els=[q&&q.closest('form')].concat([].slice.call(document.querySelectorAll('#hbn, #hbn ~ section'))),H=innerHeight,i=0;
  els.forEach(function(e){if(!e||!e.offsetHeight)return;e.classList.remove('hin');void e.offsetWidth;e.style.animationDelay=(i++*70)+'ms';e.classList.add('hin');e.addEventListener('animationend',function f(){e.classList.remove('hin');e.style.animationDelay='';e.removeEventListener('animationend',f)})})}
 (function(){var v=document.getElementById('view'),T=null,k=function(){clearTimeout(T);T=setTimeout(homeIn,0)};if(v)new MutationObserver(k).observe(v,{childList:true});new MutationObserver(k).observe(document.body,{attributes:true,attributeFilter:['class']});k()})();
+/* القوائم (أقسام الأذكار، الأدعية، السور، نتائج البحث) تطلع صفوفها بالترتيب عند فتح الصفحة — مرة لكل فتح لا مع كل تحديث */
+var LSP='';function listIn(){var p=location.pathname;if(p===LSP)return;LSP=p;if(rmOn()||document.body.classList.contains('home'))return;
+ var els=[].slice.call(document.querySelectorAll('#view ul.list > li, #view .qg2 > li, #view article.card, #view .tiles > *'));if(els.length<3)return;
+ els.forEach(function(e,i){e.classList.remove('hin');void e.offsetWidth;e.style.animationDelay=(Math.min(i,12)*45)+'ms';e.classList.add('hin');e.addEventListener('animationend',function f(){e.classList.remove('hin');e.style.animationDelay='';e.removeEventListener('animationend',f)})})}
+(function(){var v=document.getElementById('view'),T=null;if(v)new MutationObserver(function(){clearTimeout(T);T=setTimeout(listIn,0)}).observe(v,{childList:true})})();
+/* زر النسخ يتحول إلى ✓ «نُسخ» في مكانه بدل الرسالة السفلية (القارئ يسمع الإعلان كالعادة) */
+var LB=null,LBt=0;document.addEventListener('click',function(e){LB=e.target.closest('button,a.btn');LBt=Date.now()},true);
+var _toast=toast;toast=function(m){if(m==='تم النسخ'&&LB&&!LB.hasAttribute('data-qa')&&Date.now()-LBt<2500&&document.contains(LB)&&/نسخ/.test(LB.textContent)){cpMorph(LB);try{live(m)}catch(x){}return}return _toast.apply(this,arguments)};
+function cpMorph(b){if(b.dataset.cpm)return;b.dataset.cpm=b.innerHTML;b.style.minWidth=b.getBoundingClientRect().width+'px';b.classList.add('cpok');
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" class="cpck"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>نُسخ';setTimeout(function(){if(b.dataset.cpm!=null){b.innerHTML=b.dataset.cpm;delete b.dataset.cpm;b.classList.remove('cpok');b.style.minWidth=''}},1400)}
+/* تغيير اللون أو الوضع: انتقال متدرّج بدل القلب المفاجئ */
+(function(){var h=document.documentElement,T=null;new MutationObserver(function(){if(rmOn())return;h.classList.add('thx');clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},650)}).observe(h,{attributes:true,attributeFilter:['data-theme','data-accent','data-easy']})})();

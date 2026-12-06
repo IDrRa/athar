@@ -1098,6 +1098,11 @@ nav.nvj button[aria-current="page"]::before{display:none}
 /* ظهور بطاقات الرئيسية */
 @keyframes hin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hin{opacity:0;animation:hin .5s cubic-bezier(.2,.8,.2,1) forwards}
+/* زر النسخ ← ✓ نُسخ */
+.cpok{gap:6px;color:var(--acc)!important}
+.cpck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:dck .45s cubic-bezier(.4,0,.2,1) forwards}
+/* انتقال الألوان */
+html.thx *,html.thx *::before,html.thx *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease!important}
 /* فهرس المصحف v3: بطاقة متابعة واحدة، ثنائي ختمة/حفظ، فواصل قابلة للطي */
 .qix2 .qgo{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:18px 18px;border-radius:18px;background:color-mix(in srgb,var(--acc) 10%,var(--surface));color:var(--text);text-decoration:none}
 .qix2 .qgo span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -2486,6 +2491,18 @@ var HIN=false;function homeIn(){var on=document.body.classList.contains('home');
  var q=document.getElementById('q'),els=[q&&q.closest('form')].concat([].slice.call(document.querySelectorAll('#hbn, #hbn ~ section'))),H=innerHeight,i=0;
  els.forEach(function(e){if(!e||!e.offsetHeight)return;e.classList.remove('hin');void e.offsetWidth;e.style.animationDelay=(i++*70)+'ms';e.classList.add('hin');e.addEventListener('animationend',function f(){e.classList.remove('hin');e.style.animationDelay='';e.removeEventListener('animationend',f)})})}
 (function(){var v=document.getElementById('view'),T=null,k=function(){clearTimeout(T);T=setTimeout(homeIn,0)};if(v)new MutationObserver(k).observe(v,{childList:true});new MutationObserver(k).observe(document.body,{attributes:true,attributeFilter:['class']});k()})();
+/* القوائم (أقسام الأذكار، الأدعية، السور، نتائج البحث) تطلع صفوفها بالترتيب عند فتح الصفحة — مرة لكل فتح لا مع كل تحديث */
+var LSP='';function listIn(){var p=location.pathname;if(p===LSP)return;LSP=p;if(rmOn()||document.body.classList.contains('home'))return;
+ var els=[].slice.call(document.querySelectorAll('#view ul.list > li, #view .qg2 > li, #view article.card, #view .tiles > *'));if(els.length<3)return;
+ els.forEach(function(e,i){e.classList.remove('hin');void e.offsetWidth;e.style.animationDelay=(Math.min(i,12)*45)+'ms';e.classList.add('hin');e.addEventListener('animationend',function f(){e.classList.remove('hin');e.style.animationDelay='';e.removeEventListener('animationend',f)})})}
+(function(){var v=document.getElementById('view'),T=null;if(v)new MutationObserver(function(){clearTimeout(T);T=setTimeout(listIn,0)}).observe(v,{childList:true})})();
+/* زر النسخ يتحول إلى ✓ «نُسخ» في مكانه بدل الرسالة السفلية (القارئ يسمع الإعلان كالعادة) */
+var LB=null,LBt=0;document.addEventListener('click',function(e){LB=e.target.closest('button,a.btn');LBt=Date.now()},true);
+var _toast=toast;toast=function(m){if(m==='تم النسخ'&&LB&&!LB.hasAttribute('data-qa')&&Date.now()-LBt<2500&&document.contains(LB)&&/نسخ/.test(LB.textContent)){cpMorph(LB);try{live(m)}catch(x){}return}return _toast.apply(this,arguments)};
+function cpMorph(b){if(b.dataset.cpm)return;b.dataset.cpm=b.innerHTML;b.style.minWidth=b.getBoundingClientRect().width+'px';b.classList.add('cpok');
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" class="cpck"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>نُسخ';setTimeout(function(){if(b.dataset.cpm!=null){b.innerHTML=b.dataset.cpm;delete b.dataset.cpm;b.classList.remove('cpok');b.style.minWidth=''}},1400)}
+/* تغيير اللون أو الوضع: انتقال متدرّج بدل القلب المفاجئ */
+(function(){var h=document.documentElement,T=null;new MutationObserver(function(){if(rmOn())return;h.classList.add('thx');clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},650)}).observe(h,{attributes:true,attributeFilter:['data-theme','data-accent','data-easy']})})();
 /* ===== «المصحف بدون إنترنت»: saves every mushaf page (its layout file and page fonts) and the Muyassar tafsir («المعنى»)
    into the mushaf cache. The service worker answers /mushaf/ and /tafsir/ from that cache, and keeps it across site updates.
    The download runs from this page; leaving it pauses, and «متابعة التحميل» fetches only what is still missing. ===== */

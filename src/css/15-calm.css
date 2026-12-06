@@ -60,3 +60,8 @@ nav.nvj button[aria-current="page"]::before{display:none}
 /* ظهور بطاقات الرئيسية */
 @keyframes hin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hin{opacity:0;animation:hin .5s cubic-bezier(.2,.8,.2,1) forwards}
+/* زر النسخ ← ✓ نُسخ */
+.cpok{gap:6px;color:var(--acc)!important}
+.cpck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:dck .45s cubic-bezier(.4,0,.2,1) forwards}
+/* انتقال الألوان */
+html.thx *,html.thx *::before,html.thx *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease!important}
