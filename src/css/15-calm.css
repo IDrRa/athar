@@ -65,3 +65,7 @@ nav.nvj button[aria-current="page"]::before{display:none}
 .cpck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:dck .45s cubic-bezier(.4,0,.2,1) forwards}
 /* انتقال الألوان */
 html.thx *,html.thx *::before,html.thx *::after{transition:background-color .55s ease,color .55s ease,border-color .55s ease,fill .55s ease,stroke .55s ease!important}
+/* العنوان الصغير الثابت أعلى صفحات الأقسام */
+.minibar{position:fixed;top:0;inset-inline:0;z-index:30;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 12px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font:700 1.05rem/1.3 var(--ui);color:var(--text);text-align:center;opacity:0;transform:translateY(-100%);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.minibar.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.minibar{transition:none}}

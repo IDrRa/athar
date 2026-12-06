@@ -1103,6 +1103,10 @@ nav.nvj button[aria-current="page"]::before{display:none}
 .cpck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:dck .45s cubic-bezier(.4,0,.2,1) forwards}
 /* انتقال الألوان */
 html.thx *,html.thx *::before,html.thx *::after{transition:background-color .55s ease,color .55s ease,border-color .55s ease,fill .55s ease,stroke .55s ease!important}
+/* العنوان الصغير الثابت أعلى صفحات الأقسام */
+.minibar{position:fixed;top:0;inset-inline:0;z-index:30;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 12px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font:700 1.05rem/1.3 var(--ui);color:var(--text);text-align:center;opacity:0;transform:translateY(-100%);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.minibar.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.minibar{transition:none}}
 /* فهرس المصحف v3: بطاقة متابعة واحدة، ثنائي ختمة/حفظ، فواصل قابلة للطي */
 .qix2 .qgo{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:18px 18px;border-radius:18px;background:color-mix(in srgb,var(--acc) 10%,var(--surface));color:var(--text);text-decoration:none}
 .qix2 .qgo span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -2504,6 +2508,16 @@ function cpMorph(b){if(b.dataset.cpm)return;b.dataset.cpm=b.innerHTML;b.style.mi
 /* تغيير اللون أو الوضع: انتقال متدرّج بدل القلب المفاجئ */
 /* تُضاف قبل تغيّر اللون (في مرحلة الالتقاط) لأن نافذة المظهر تقرأ الألوان فورًا بعد التغيير فيفوت الانتقال */
 (function(){var h=document.documentElement,T=null;document.addEventListener('click',function(e){if(rmOn()||!e.target.closest('.apsh button'))return;h.classList.add('thx');void getComputedStyle(document.body).color;clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},800)},true)})();
+/* قارئ الأذكار والأدعية: خط التقدّم تحت العنوان ينساب من موضعه السابق بدل أن يقفز */
+var RDB={b:'',w:null};(function(){var v=document.getElementById('view');if(!v)return;new MutationObserver(function(){var i=v.querySelector('.rdbar > i');if(!i||!RS){RDB.w=null;return}var w=i.style.width;
+ if(RDB.b===RS.base&&RDB.w!=null&&RDB.w!==w&&!rmOn()){i.style.transition='none';i.style.width=RDB.w;i.getBoundingClientRect();i.style.transition='width .45s cubic-bezier(.2,.8,.2,1)';i.style.width=w}RDB.b=RS.base;RDB.w=w}).observe(v,{childList:true})})();
+/* صفحات الأقسام: العنوان الكبير يصغر وأنت تنزل، ثم يثبت أعلى الشاشة عنوانًا صغيرًا، ويكبر حين ترجع */
+(function(){var bar=document.createElement('div');bar.className='minibar';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);var raf=0;
+ function upd(){raf=0;var h=document.querySelector('#view > .sechead h2');if(!h){bar.classList.remove('on');return}var r=h.getBoundingClientRect(),y=Math.max(0,Math.min(1,(80-r.top)/70));
+  if(!rmOn()){h.style.transformOrigin='right center';h.style.transform=y?'scale('+(1-y*.3).toFixed(3)+')':'';h.style.opacity=y?String(1-y*.6):''}
+  if(r.bottom<6){if(bar.textContent!==h.textContent)bar.textContent=h.textContent;bar.classList.add('on')}else bar.classList.remove('on')}
+ addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('hashchange',function(){setTimeout(upd,0)});addEventListener('popstate',function(){setTimeout(upd,0)});
+ var v=document.getElementById('view');if(v)new MutationObserver(function(){setTimeout(upd,0)}).observe(v,{childList:true});upd()})();
 /* ===== «المصحف بدون إنترنت»: saves every mushaf page (its layout file and page fonts) and the Muyassar tafsir («المعنى»)
    into the mushaf cache. The service worker answers /mushaf/ and /tafsir/ from that cache, and keeps it across site updates.
    The download runs from this page; leaving it pauses, and «متابعة التحميل» fetches only what is still missing. ===== */

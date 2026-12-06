@@ -31,3 +31,13 @@ function cpMorph(b){if(b.dataset.cpm)return;b.dataset.cpm=b.innerHTML;b.style.mi
 /* تغيير اللون أو الوضع: انتقال متدرّج بدل القلب المفاجئ */
 /* تُضاف قبل تغيّر اللون (في مرحلة الالتقاط) لأن نافذة المظهر تقرأ الألوان فورًا بعد التغيير فيفوت الانتقال */
 (function(){var h=document.documentElement,T=null;document.addEventListener('click',function(e){if(rmOn()||!e.target.closest('.apsh button'))return;h.classList.add('thx');void getComputedStyle(document.body).color;clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},800)},true)})();
+/* قارئ الأذكار والأدعية: خط التقدّم تحت العنوان ينساب من موضعه السابق بدل أن يقفز */
+var RDB={b:'',w:null};(function(){var v=document.getElementById('view');if(!v)return;new MutationObserver(function(){var i=v.querySelector('.rdbar > i');if(!i||!RS){RDB.w=null;return}var w=i.style.width;
+ if(RDB.b===RS.base&&RDB.w!=null&&RDB.w!==w&&!rmOn()){i.style.transition='none';i.style.width=RDB.w;i.getBoundingClientRect();i.style.transition='width .45s cubic-bezier(.2,.8,.2,1)';i.style.width=w}RDB.b=RS.base;RDB.w=w}).observe(v,{childList:true})})();
+/* صفحات الأقسام: العنوان الكبير يصغر وأنت تنزل، ثم يثبت أعلى الشاشة عنوانًا صغيرًا، ويكبر حين ترجع */
+(function(){var bar=document.createElement('div');bar.className='minibar';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);var raf=0;
+ function upd(){raf=0;var h=document.querySelector('#view > .sechead h2');if(!h){bar.classList.remove('on');return}var r=h.getBoundingClientRect(),y=Math.max(0,Math.min(1,(80-r.top)/70));
+  if(!rmOn()){h.style.transformOrigin='right center';h.style.transform=y?'scale('+(1-y*.3).toFixed(3)+')':'';h.style.opacity=y?String(1-y*.6):''}
+  if(r.bottom<6){if(bar.textContent!==h.textContent)bar.textContent=h.textContent;bar.classList.add('on')}else bar.classList.remove('on')}
+ addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('hashchange',function(){setTimeout(upd,0)});addEventListener('popstate',function(){setTimeout(upd,0)});
+ var v=document.getElementById('view');if(v)new MutationObserver(function(){setTimeout(upd,0)}).observe(v,{childList:true});upd()})();
