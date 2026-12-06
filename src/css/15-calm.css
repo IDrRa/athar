@@ -64,4 +64,4 @@ nav.nvj button[aria-current="page"]::before{display:none}
 .cpok{gap:6px;color:var(--acc)!important}
 .cpck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:dck .45s cubic-bezier(.4,0,.2,1) forwards}
 /* انتقال الألوان */
-html.thx *,html.thx *::before,html.thx *::after{transition:background-color .8s ease,color .8s ease,border-color .8s ease,fill .8s ease,stroke .8s ease!important}
+html.thx *,html.thx *::before,html.thx *::after{transition:background-color .55s ease,color .55s ease,border-color .55s ease,fill .55s ease,stroke .55s ease!important}

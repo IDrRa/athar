@@ -30,4 +30,4 @@ function cpMorph(b){if(b.dataset.cpm)return;b.dataset.cpm=b.innerHTML;b.style.mi
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" class="cpck"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>نُسخ';setTimeout(function(){if(b.dataset.cpm!=null){b.innerHTML=b.dataset.cpm;delete b.dataset.cpm;b.classList.remove('cpok');b.style.minWidth=''}},1400)}
 /* تغيير اللون أو الوضع: انتقال متدرّج بدل القلب المفاجئ */
 /* تُضاف قبل تغيّر اللون (في مرحلة الالتقاط) لأن نافذة المظهر تقرأ الألوان فورًا بعد التغيير فيفوت الانتقال */
-(function(){var h=document.documentElement,T=null;document.addEventListener('click',function(e){if(rmOn()||!e.target.closest('.apsh button'))return;h.classList.add('thx');void getComputedStyle(document.body).color;clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},1100)},true)})();
+(function(){var h=document.documentElement,T=null;document.addEventListener('click',function(e){if(rmOn()||!e.target.closest('.apsh button'))return;h.classList.add('thx');void getComputedStyle(document.body).color;clearTimeout(T);T=setTimeout(function(){h.classList.remove('thx')},800)},true)})();
