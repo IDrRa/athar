@@ -115,7 +115,7 @@ var SX=0,SY=0;
 document.addEventListener('touchstart',function(e){var t=e.target.closest('[data-swipe]');if(!t||e.touches.length!==1){SX=null;return}SX=e.touches[0].clientX;SY=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',function(e){if(QBUSY){SX=null;return}if(SX===null||(!RS&&!QPS))return;var t=e.changedTouches[0],dx=t.clientX-SX,dy=t.clientY-SY;if(QD){SX=null;var vx=qdv(),ok=QD.dir>0?dx>0:dx<0;qdFinish(!QD.edge&&ok&&(Math.abs(dx)>window.innerWidth*.22||(Math.abs(dx)>28&&vx>.45)));return}SX=null;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)&&!(window.getSelection&&String(getSelection())))(RS?rdGo(RS.i+(dx>0?1:-1)):qgo(qstep(QPS.p,dx>0?1:-1)))},{passive:true});
 document.addEventListener('keydown',function(e){if((!RS&&!QPS)||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;var dd=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(dd)(RS?rdGo(RS.i+dd):qgo(qstep(QPS.p,dd)))});
-var NAVMAP={quran:1,adhkar:2,khatma:1,notes:5,about:5,prayer:5,qibla:5,stats:5,report:5,admin:5,mission:5,notify:5,install:5};
+var NAVMAP={quran:1,adhkar:2,khatma:1,hifz:1,salawat:2,waqfa:0,offline:5,notes:5,about:5,prayer:5,qibla:5,stats:5,report:5,admin:5,mission:5,notify:5,install:5};
 /* قسم «الصلاة على النبي ﷺ» (طلب المالك 2026-12-04): صيغها كلها من حصن المسلم (القصيرة، ثم الإبراهيمية بصيغتيها) بلا عنوان «الصباح» أو «بعد التشهد» ولا عدّاد، ثم أحاديث فضلها؛ والقسم كله بلا سطر المصدر (طلب المالك) */
 function SLW(){var N={source:'',reference:''};return['dhikr-hisn-027-24','dhikr-hisn-023-01','dhikr-hisn-023-02'].map(function(i){var o=ALL[i];return o?Object.assign({},o,{title:'الصلاة على النبي ﷺ',count:''},N):o}).filter(function(o){return o&&isPub(o)}).concat(PL('dhikr').filter(function(x){return x.category==='salawat'}).map(function(o){return Object.assign({},o,N)}))}
 function route(){RS=null;QPS=null;var Q=(HR().split('?')[1]||''),p=HR().split('?')[0].replace(/^#\/?/,'').split('/'),a=p[0],b=p[1],h='',t='أثر',d='ما ينفعك ويبقى أثره',home=!a;
@@ -156,7 +156,7 @@ else if(a==='search'){var qv=new URLSearchParams(Q).get('q')||'';t='البحث'+
 else if(!home){t='الصفحة غير موجودة';h=head(t,'الرابط غير صحيح.')+'<a class="btn primary" href="#/">الرئيسية</a>'}
 HS.forEach(function(s){s.hidden=!home});V.hidden=home;V.innerHTML=h;try{atPost(a)}catch(x){}document.body.classList.toggle('rdon',!!(RS||QPS));document.body.classList.toggle('qon',!!QPS);document.body.classList.toggle('home',home);document.body.classList.toggle('srch',a==='search');
 if(home)try{kmHomeRender();ocRender();insHomeRender();nowRender()}catch(x){}try{hbRender()}catch(x){}document.title=home?'أثر — ما ينفعك ويبقى أثره':t+' | أثر';var md=$('meta[name=description]');if(md)md.content=d;
-var nb=document.querySelectorAll('nav button');nb.forEach(function(x,i){x.removeAttribute('aria-current');if(i===(home?0:NAVMAP[a]||-1))x.setAttribute('aria-current','page')});
+var nb=document.querySelectorAll('nav button');nb.forEach(function(x,i){x.removeAttribute('aria-current');if(i===(home?0:a in NAVMAP?NAVMAP[a]:-1))x.setAttribute('aria-current','page')});
 SEOX(a);window.scrollTo(0,0);QJ(a,p);qfit();if(QPS)qhint();if(!home&&!QS){V.setAttribute('tabindex','-1');try{V.focus({preventScroll:true})}catch(e){}}}
 function toast(m){var e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2000)}
 function rebind(el,fn){var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);c.addEventListener(c.tagName==='FORM'?'submit':'click',fn);return c}

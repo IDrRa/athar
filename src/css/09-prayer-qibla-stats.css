@@ -127,3 +127,5 @@
 .iq-r span{flex:1}
 .iq-r small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
 .iq-r select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:16px var(--ui);padding:0 10px}
+
+.rp-f textarea{min-height:140px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:16px/1.8 var(--ui);resize:vertical}

@@ -35,7 +35,9 @@ function mfitB(g,b,p,sp){var el=sp?b.parentNode:b;el.style.maxWidth='';var W=b.c
  if(!c){b.style.setProperty('--mfs','20px');b.style.setProperty('--mrh','40px');ls.forEach(function(l){l.classList.remove('c')});
   var ws=ls.map(function(l){var s=0;[].forEach.call(l.children,function(x){s+=x.getBoundingClientRect().width});return s}),mx=Math.max.apply(null,ws.concat([1])),
   ft=g.querySelector('.qft'),cp=sp?b.parentNode.querySelector('.qcap'):null,fh=(ft?ft.getBoundingClientRect().height:60)+(cp?cp.getBoundingClientRect().height+8:0),rows=b.children.length,wp=parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom)||14,avail=qvh()-Math.max(0,b.getBoundingClientRect().top)-fh-wp-12,
-  fs=Math.max(12,p<3?Math.min(20*W/(mx*1.2),avail/15/1.55*1.08):Math.min(20*W/mx*.985,avail/rows/1.55,46)),rh=p<3?fs*2.2:Math.max(fs*1.55,Math.min(avail/rows,fs*2.4));
+  /* جوال بالعرض (شاشة قصيرة): خط مقروء بعرض الشاشة والصفحة تنزل بالتمرير، بدل تصغيرها حتى تدخل كلها */
+  sh=!sp&&qvh()<560&&(document.documentElement.clientWidth||innerWidth)>qvh()*1.3,
+  fs=Math.max(12,p<3?Math.min(20*W/(mx*1.2),sh?30:avail/15/1.55*1.08):Math.min(20*W/mx*.985,sh?30:avail/rows/1.55,46)),rh=p<3?fs*2.2:sh?fs*1.9:Math.max(fs*1.55,Math.min(avail/rows,fs*2.4));
   c=MFC[key]={fs:fs,rh:rh,mx:mx,p:p,W:W,bw:Math.ceil(mx*fs/20/(p<3?1:.985))+2,cs:ws.map(function(w){return p<3||w<mx*.8})}}
  c.ls=ls;if(!sp)mapply(b,b,c,W,ls,p>2);return c}
 /* v29: ready-made neighbour pages for smooth swiping */

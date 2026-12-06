@@ -216,3 +216,4 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .qsr:focus-within{position:static;width:auto;height:auto;overflow:visible;clip:auto;display:flex;gap:8px;justify-content:center;margin-top:14px}
 /* the search bar shows on the home page and the search page only */
 body:not(.home):not(.srch) .search{display:none}
+textarea{font:inherit}
