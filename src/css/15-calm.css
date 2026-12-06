@@ -75,3 +75,13 @@ html.thx *,html.thx *::before,html.thx *::after{transition:background-color .55s
 .tki{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
 .toast.on .tki{animation:dck .4s .15s cubic-bezier(.4,0,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.tki,.cpck{stroke-dashoffset:0}.toast{transform:none}}
+/* النوافذ السفلية تنزلق للأعلى والخلفية تغمق بتدرّج */
+@keyframes bkin{from{background-color:rgba(0,0,0,0)}}
+@keyframes shin{from{transform:translateY(100%)}}
+.apbk:not([hidden]){animation:bkin .25s ease}
+.apbk:not([hidden]) .apsh{animation:shin .38s cubic-bezier(.2,.9,.3,1)}
+/* القبلة: حين تضبط الاتجاه يتلوّن السهم بلون الموقع وتنبض حول البوصلة دائرة مرة واحدة */
+.kb-arrow svg{transition:fill .3s ease}
+.kb-wrap.ok .kb-arrow svg{fill:var(--acc)}
+.kb-wrap.ok::after{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;animation:kbp 1.1s ease-out forwards}
+@keyframes kbp{from{opacity:.85;transform:scale(.94)}to{opacity:0;transform:scale(1.06)}}
