@@ -106,10 +106,10 @@ function rdsplit(o){var tx=o.text.replace(/\r\n?/g,'\n'),k=tx.indexOf('\n');retu
 function rdnar(o){var a=rdsplit(o)[0];return a?'<p class="rdnar">'+a+'</p>':''}
 function rdtx(o){if(o.verses)return o.verses.map(function(v){return qam(v.text,v.a,1)}).join(' ');return hlHtml(o,rdsplit(o)[1]).replace(/\( /g,'(\u00a0').replace(/ \)/g,'\u00a0)')} /* القوس لا ينفصل عن كلمته في آخر السطر (عرض فقط) */
 function rdDraw(sc){V.innerHTML=rdHtml();if(sc)window.scrollTo(0,0)}
-function rdGo(k){if(!RS)return;if(k>=RS.L.length){nav('#'+RS.back);return}if(k<0)return;RS.i=k;try{history.replaceState(null,'','#'+RS.base+'/'+(k+1))}catch(e){}rdDraw(true);live(ar(RS.i+1)+' من '+ar(RS.L.length))}
+function rdGo(k){if(!RS)return;if(k>=RS.L.length){if(!rdDone())nav('#'+RS.back);return}if(k<0)return;RS.i=k;try{history.replaceState(null,'','#'+RS.base+'/'+(k+1))}catch(e){}rdDraw(true);live(ar(RS.i+1)+' من '+ar(RS.L.length))}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rd]');if(!b||!RS)return;var a=b.dataset.rd,o=RS.L[RS.i];
 if(a==='next')rdGo(RS.i+1);else if(a==='prev')rdGo(RS.i-1);
-else if(a==='tick'){var n=cnum(o),pv=Math.min(1,(RC[o.id]||0)/n);RC[o.id]=Math.min(n,(RC[o.id]||0)+1);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}rdDraw(false);var t=V.querySelector('[data-rd=tick]');if(t){t.focus({preventScroll:true});/* حلقة العدّ: تمتلئ من القيمة السابقة إلى الجديدة */var nv=t.style.getPropertyValue('--p');t.style.setProperty('--p',pv);t.classList.add('tk');requestAnimationFrame(function(){requestAnimationFrame(function(){t.style.setProperty('--p',nv)})})}}
+else if(a==='tick'){var n=cnum(o),pv=Math.min(1,(RC[o.id]||0)/n);RC[o.id]=Math.min(n,(RC[o.id]||0)+1);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}rdDraw(false);var t=V.querySelector('[data-rd=tick]');if(t){t.focus({preventScroll:true});/* حلقة العدّ: تمتلئ من القيمة السابقة إلى الجديدة */var nv=t.style.getPropertyValue('--p');t.style.setProperty('--p',pv);t.classList.add('tk');requestAnimationFrame(function(){requestAnimationFrame(function(){t.style.setProperty('--p',nv)})})}if(RC[o.id]>=n&&RS.i===RS.L.length-1){var di=RS.i,dl=RS.L;setTimeout(function(){if(RS&&RS.L===dl&&RS.i===di)rdDone()},700)}}
 else if(a==='reset'){RC[o.id]=0;rdDraw(false)}});
 var SX=0,SY=0;
 document.addEventListener('touchstart',function(e){var t=e.target.closest('[data-swipe]');if(!t||e.touches.length!==1){SX=null;return}SX=e.touches[0].clientX;SY=e.touches[0].clientY},{passive:true});
