@@ -3,5 +3,12 @@
  "include": [
   "/*"
  ],
- "exclude": []
+ "exclude": [
+  "/fonts/*",
+  "/fonts.css",
+  "/icons/*",
+  "/mushaf/*",
+  "/tafsir/*",
+  "/og/*"
+ ]
 }
