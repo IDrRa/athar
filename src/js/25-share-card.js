@@ -24,6 +24,17 @@ function cdWrap(c,t,w){var out=[];String(t).replace(/\r\n?/g,'\n').split('\n').f
  for(var r=0;r<=k;r++){D.push(new Array(n+1).fill(INF));B.push(new Array(n+1).fill(0))}D[0][0]=0;
  for(r=1;r<=k;r++)for(var e=1;e<=n;e++)for(var s=e-1;s>=0;s--){var L=len(s,e);if(L>w&&e-s>1)break;if(D[r-1][s]>=INF)continue;var v=D[r-1][s]+(w-L)*(w-L);if(v<D[r][e]){D[r][e]=v;B[r][e]=s}}
  if(D[k][n]>=INF){out.push(ws.join(' '));return}var res=[],e2=n;for(r=k;r>0;r--){var s2=B[r][e2];res.unshift(ws.slice(s2,e2).join(' '));e2=s2}out.push.apply(out,res)});return out}
+/* v41 آيات المصحف في البطاقة: نفس رسم صفحات المصحف حرفًا بحرف (رموز خطوط المجمع وعلامة الآية)، لا النص المكتوب.
+   cdMus يجمع كلمات الآيات من بيانات الصفحات، وcdMWrap يوزعها على أسطر متقاربة الطول، ولا تبدأ علامة الآية سطرًا */
+function cdMus(n,a,b){var ps=[],p=qpageOf(n,a),z=qpageOf(n,b);for(;p<=z;p++)ps.push(p);return Promise.all(ps.map(mload)).then(function(D){var out=[],k=0;
+ D.forEach(function(d){d.r.forEach(function(l){if(l[0]==='h'||l[0]==='b')return;l.forEach(function(t){if(t[1]!==n||t[2]<a||t[2]>b||t[3]===2)return;if(t[3]){k++;if(out.length)out[out.length-1].m={t:t[0],f:d.f}}else out.push({t:t[0],f:d.f})})})});
+ if(k!==b-a+1)throw 'part';return out})}
+function cdMWrap(c,U,fs,w){var g=fs*.16,ww=U.map(function(u){c.font=fs+"px 'QF"+u.f+"'";u.w=c.measureText(u.t).width;u.mw=0;if(u.m){c.font=fs+"px 'QF"+u.m.f+"'";u.mw=c.measureText(u.m.t).width}return u.w+(u.m?g+u.mw:0)}),n=U.length,k=1,cur=0,i;
+ for(i=0;i<n;i++){if(cur&&cur+g+ww[i]>w){k++;cur=ww[i]}else cur+=(cur?g:0)+ww[i]}
+ var lo=Math.max.apply(null,ww),hi=w,split=function(m){var L=[],l=[],x=0;for(var j=0;j<n;j++){if(l.length&&x+g+ww[j]>m){L.push(l);l=[];x=0}x+=(l.length?g:0)+ww[j];l.push(U[j])}L.push(l);return L};
+ for(i=0;i<18;i++){var mid=(lo+hi)/2;if(split(mid).length<=k)hi=mid;else lo=mid}return split(hi)}
+function cdMLine(c,l,cx,y,fs,tx,gd){var g=fs*.16,W=-g;l.forEach(function(u){W+=g+u.w+(u.m?g+u.mw:0)});var x=cx+W/2,al=c.textAlign;c.textAlign='right';
+ l.forEach(function(u){c.font=fs+"px 'QF"+u.f+"'";c.fillStyle=tx;c.fillText(u.t,x,y);x-=u.w+g;if(u.m){c.font=fs+"px 'QF"+u.m.f+"'";c.fillStyle=gd;c.fillText(u.m.t,x,y);x-=u.mw+g}});c.textAlign=al}
 function cdRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 /* Safari (WebKit) draws each stretch of Arabic text between ayah numbers on its own, and the cursive joins of the Quran font can lift
    or drop that stretch. So a line is drawn piece by piece (text stretches and ayah numbers), each text stretch first drawn off-screen,
@@ -42,7 +53,7 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],WB=W>1080,IW=WB
  FQ="'KFGQPC Hafs','Amiri Quran','Amiri',serif",FA="'Amiri','Traditional Arabic','Times New Roman',serif",FU="'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif",fam=o.quran?FQ:FA;
  c0.direction='rtl';var fs,L,lh,top=WB?(o.title?290:230):300+(o.title?60:0),bot=190,H,Z=cdSz()[2],cap=Z||1350,f0=Z===1920?110:Z===1350?96:Z?104:88,fmin=Z?20:26;
  /* أكبر خط يتسع في المقاس المختار؛ وإن لم يتسع النص حتى بأصغر خط تطول البطاقة بقدره */
- for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
+ for(fs=f0;fs>=fmin;fs-=2){c0.font='400 '+fs+'px '+fam;L=o.mt?cdMWrap(c0,o.mt,fs,IW):cdWrap(c0,o.text,IW);lh=Math.round(fs*(o.mt?1.9:o.quran?2.05:1.95));H=top+L.length*lh+60+bot;if(H<=cap)break}
  H=Z?Math.max(Z,Math.min(3000,H)):Math.max(1080,Math.min(3000,H)); /* تلقائي: النص القصير مربع بلا فراغ */
  /* تُرسم بضعف الدقة (٢١٦٠ بكسل عرضًا) لتبقى الحروف والتشكيل حادة بعد ضغط واتساب وعند التكبير */
  var K=2,cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;var c=cv.getContext('2d');c.scale(K,K);c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
@@ -51,7 +62,7 @@ function cdDraw(o){var T=cdTok(),dark=T.st!=='paper',W=cdSz()[3],WB=W>1080,IW=WB
  var ax=W/2,CX=W/2,y=WB?140:200;c.font='700 '+(WB?60:66)+'px '+FA;c.fillStyle=T.gd;c.fillText('أثر',ax,y);y+=WB?84:100; /* بلا سطر النوع (ذكر/دعاء/آية) تحت «أثر» — طلب المالك 2026-12-04 */
  if(o.title){c.font='600 40px '+FU;c.fillStyle=T.gr;c.fillText(cdWrap(c,o.title,IW)[0]||'',ax,y);y+=64}
  var avail=H-bot-y,blk=L.length*lh;y+=Math.max(36,(avail-blk)/2);
- c.font='400 '+fs+'px '+fam;c.fillStyle=T.tx;c.textBaseline='alphabetic';var wi=0;L.forEach(function(l){var n=l.split(/[ \t]+/).filter(Boolean).length,hf=o.hlw?o.hlw.slice(wi,wi+n):null;wi+=n;cdLine(c,l,CX,y+lh/2+fs*.32,fs,o.quran?-.07:-.09,hf,T.gd);y+=lh});c.textBaseline='middle';
+ c.font='400 '+fs+'px '+fam;c.fillStyle=T.tx;c.textBaseline='alphabetic';var wi=0;L.forEach(function(l){if(o.mt){cdMLine(c,l,CX,y+lh/2+fs*.32,fs,T.tx,T.gd);y+=lh;return}var n=l.split(/[ \t]+/).filter(Boolean).length,hf=o.hlw?o.hlw.slice(wi,wi+n):null;wi+=n;cdLine(c,l,CX,y+lh/2+fs*.32,fs,o.quran?-.07:-.09,hf,T.gd);y+=lh});c.textBaseline='middle';
   c.font='400 26px '+FU;c.fillStyle=T.mu;c.fillText('ما ينفعك ويبقى أثره',CX,H-104);c.font='600 26px '+FU;c.fillStyle=T.gd;c.fillText('atharuk.com',CX,H-62);
  return cv}
 var CDO=null;
@@ -63,7 +74,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-cdst
 document.addEventListener('click',function(e){var b=e.target.closest('[data-cdsz]');if(!b)return;try{localStorage.setItem('athar-cdsz',b.dataset.cdsz)}catch(x){}cdRender()});
 function cdOpen(o){var bk=document.getElementById('cardS');if(!bk)return;cdOpener=document.activeElement;bk.hidden=false;var B=document.getElementById('cdB');B.innerHTML='<p class="tfmsg" role="status">جارٍ تجهيز البطاقة…</p>';
  var fam=o.quran?'"KFGQPC Hafs"':'"Amiri"',ld=function(f){try{return document.fonts.load(f,o.text.slice(0,200)).catch(function(){})}catch(x){return Promise.resolve()}};
- Promise.all([ld('48px '+fam),ld('700 60px "Amiri"'),ld('30px "IBM Plex Sans Arabic"'),ld('600 40px "IBM Plex Sans Arabic"'),ld('500 26px "IBM Plex Sans Arabic"')]).then(function(){
+ Promise.all([ld('48px '+fam),ld('700 60px "Amiri"'),ld('30px "IBM Plex Sans Arabic"'),ld('600 40px "IBM Plex Sans Arabic"'),ld('500 26px "IBM Plex Sans Arabic"')]).then(function(){return o.mus&&!o.mt?cdMus.apply(null,o.mus).then(function(u){o.mt=u}).catch(function(){}):0}).then(function(){
   CDO=o;cdRender();setTimeout(function(){var c=bk.querySelector('[data-cdclose]');if(c)c.focus()},30)})
  .catch(function(){B.innerHTML='<p class="tfmsg" role="alert">تعذّر تجهيز البطاقة.</p>'})}
 /* iPhone/iPad ignore <a download>: open the share sheet with the image, which has «حفظ الصورة» */
