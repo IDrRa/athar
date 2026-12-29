@@ -67,7 +67,7 @@ function sunnahTimes(md,day,now){const wd=new Date(day+'T12:00:00Z').getUTCDay()
 async function body(request) { try { return await request.json(); } catch { return null; } }
 function sameOrigin(request) { const o = request.headers.get('origin'); return !o || new URL(o).host === new URL(request.url).host; }
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   if (!env.REPORTS) return json({ ok: false, error: 'not-configured' }, 503);
   const a = params.action;
 
@@ -75,7 +75,7 @@ export async function onRequest({ request, env, params }) {
 
   if (a === 'diag') { // health check without personal data: when the scheduler last ran and what the push services answered
     const l = await env.REPORTS.get('push:last', 'json'), s2 = await env.REPORTS.get('push:lastsend', 'json');
-    return json({ ok: true, now: Date.now(), keySet: !!env.PUSH_KEY, lastBuild: l && { ago_s: Math.round((Date.now() - l.at) / 1000), built: l.built, of: l.of }, lastSend: s2 && { ago_s: Math.round((Date.now() - s2.at) / 1000), part: s2.part, due: s2.due, status: s2.status } });
+    return json({ ok: true, now: Date.now(), keySet: !!env.PUSH_KEY, lastBuild: l && { ago_s: Math.round((Date.now() - l.at) / 1000), built: l.built, of: l.of }, lastSend: s2 && { ago_s: Math.round((Date.now() - s2.at) / 1000), part: s2.part, due: s2.due, status: s2.status, late_ms: s2.late } });
   }
 
   if (a === 'sub' && request.method === 'POST') {
@@ -120,6 +120,11 @@ export async function onRequest({ request, env, params }) {
     const ts = parseInt(url.searchParams.get('ts') || '0', 10), off = Math.max(parseInt(url.searchParams.get('off') || '0', 10) || 0, 0), hop = Math.max(parseInt(url.searchParams.get('hop') || '0', 10) || 0, 0);
     // w: minutes between scheduler runs (1 = every minute). A reminder is due only in the run right after its time.
     const w = Math.min(Math.max(parseInt(url.searchParams.get('w') || '5', 10) || 5, 1), 5), W = w * 60000;
+    // الأذان في ثانيته: المنبّه يصل بعد بداية الدقيقة بثوانٍ (نحو ١٤)، فكان التنبيه يتأخر بقدرها. لذلك كل تشغيل ينظر إلى الدقيقة القادمة
+    // (LEAD)، وينتظر حتى وقت الأذان نفسه ثم يرسل، ولا يرسل قبله أبدًا. ويترك علامة، فإن لم يجدها التشغيل التالي أرسل هو كما كان سابقًا.
+    // lead: وقت الأذان، لدفعات التمرير بعد الانتظار.
+    const lead = parseInt(url.searchParams.get('lead') || '0', 10) || 0;
+    const mark = (at) => `ps:${n}:${i}:${at / 60000}`, markReq = (at) => new Request(`${url.origin}/__push_sent/${mark(at)}`);
     const v = await vapid(env), now = new Date(ts && Math.abs(Date.now() - ts) < 240000 ? ts : Date.now()), due = [];
     const part = (name) => parseInt(name.slice(2, 10), 16) % n;
     // With one partition (n=1) the run lists the subscribers itself. With more, the scheduler also sends a
@@ -145,15 +150,21 @@ export async function onRequest({ request, env, params }) {
       const c = await cache.match(ck(i)).catch(() => null);
       subs = c ? await c.json() : ((await env.REPORTS.get('push:idx', 'json')) || []);
     }
+    const early = []; let leadAt = 0;
     for (const [name, md] of subs) {
       if (part(name) !== i || !okTz(md.tz)) continue;
       const t = localNow(md.tz, now);
-      let hit = null, prev = false, P = null;
+      let hit = null, hitAt = 0, prev = false, P = null;
       if (md.la != null && (md.pr || md.ap != null || md.ri != null || md.rs != null || md.jt)) {
         const [y, mo, d] = t.day.split('-').map(Number); P = ptDay(y, mo, d, md.la, md.lo, ramadan(now, md.tz));
       }
+      if (P && md.pr && w === 1) for (const c of md.pr) {
+        const at = P[PR[c]], g = at ? now - at : NaN;
+        if (lead ? at === lead : !ts && g >= -80000 && g < -20000) { early.push({ k: name, md }); leadAt = at; break; }
+      }
+      if (lead) continue;
       if (P && md.pr) {
-        for (const c of md.pr) { const at = P[PR[c]]; if (!at) continue; const g = now - at; if (g >= -20000 && g < W - 20000) hit = 'prayer'; else if (g >= W - 20000 && g < 2 * W - 20000) prev = true; }
+        for (const c of md.pr) { const at = P[PR[c]]; if (!at) continue; const g = now - at; if (g >= -20000 && g < W - 20000) { hit = 'prayer'; hitAt = at; } else if (g >= W - 20000 && g < 2 * W - 20000) prev = true; }
       }
       // أذكار بعد الصلاة: بعد كل أذان بالدقائق المختارة؛ وإن أخذ أذانٌ الدورةَ نفسها خرجت في التالية
       const due1 = (at, busy) => { const g = now - at; return (g >= -20000 && g < W - 20000) || (busy && g >= W - 20000 && g < 2 * W - 20000); };
@@ -172,24 +183,52 @@ export async function onRequest({ request, env, params }) {
         if ((md.ri != null || md.rs != null) && ramadan(now, md.tz)) { if (md.ri != null && P.maghrib) T.push(P.maghrib - md.ri * 60000); if (md.rs != null && P.fajr) T.push(P.fajr - md.rs * 60000); }
         if (T.some(x => due1(x, busy))) hit = 'sunnah';
       }
-      if (hit) due.push({ k: name, md, prayer: hit === 'prayer' });
+      if (hit) due.push({ k: name, md, prayer: hit === 'prayer', at: hitAt });
     }
-    due.sort((x, y) => (y.prayer ? 1 : 0) - (x.prayer ? 1 : 0) || (x.k < y.k ? -1 : 1));
-    let sent = 0, gone = 0, relayed = false;
+    // أذان أرسله التشغيل السابق في وقته لا يُعاد. القرار للنداء الأول وحده، ويصل دفعات التمرير في skip حتى ترى كلها القائمة نفسها
+    const skip = (url.searchParams.get('skip') || '').split(',').map(Number).filter(Boolean);
+    if (w === 1 && !ts) for (const at of new Set(due.filter(x => x.prayer).map(x => x.at))) if ((await caches.default.match(markReq(at)).catch(() => null)) || (await env.REPORTS.get(mark(at)))) skip.push(at);
+    for (let j = due.length - 1; j >= 0; j--) if (due[j].prayer && skip.includes(due[j].at)) due.splice(j, 1);
+    const byName = (x, y) => (x.k < y.k ? -1 : 1);
+    due.sort((x, y) => (y.prayer ? 1 : 0) - (x.prayer ? 1 : 0) || byName(x, y)); early.sort(byName);
     // The free plan allows ~50 outgoing requests per invocation: send up to 45 here, and if more are due, hand the
     // rest to a fresh invocation by bouncing through the scheduler Worker (a Function can't call itself directly).
-    const B = 45, batch = due.slice(off, off + B);
-    if (due.length > off + B && env.PUSH_KEY && hop < 30) {
-      const next = new URL(url); next.searchParams.set('ts', String(now.getTime())); next.searchParams.set('off', String(off + B)); next.searchParams.set('hop', String(hop + 1)); next.searchParams.delete('build');
+    const B = 45; let gone = 0;
+    const pass = async (from, q) => {
+      if (!env.PUSH_KEY || hop >= 30) return false;
+      const next = new URL(url); next.searchParams.delete('build'); next.searchParams.set('off', String(from)); next.searchParams.set('hop', String(hop + 1));
+      for (const k in q) next.searchParams.set(k, String(q[k]));
       const relay = (env.PUSH_RELAY || 'https://athar-cron.rashedalzu3bi415.workers.dev') + '/?to=' + encodeURIComponent(next.toString());
-      relayed = await fetch(relay, { method: 'POST', headers: { 'x-push-key': env.PUSH_KEY } }).then(r => r.ok).catch(() => false);
-    }
-    const R = await Promise.all(batch.map(x => send(env, v, x.md.u).catch(() => 0)));
-    if (batch.length) await env.REPORTS.put('push:lastsend', JSON.stringify({ at: now.getTime(), part: i, hop, subs: subs.length, due: due.length, status: R, cached: !!subs._c })).catch(() => {});
-    for (let j = 0; j < R.length; j++) {
-      if (R[j] === 404 || R[j] === 410) { await env.REPORTS.delete(batch[j].k); gone++; } else if (R[j] >= 200 && R[j] < 300) sent++;
-    }
-    return json({ ok: true, part: i, of: n, hop, subs: subs.length, due: due.length, sent, gone, relayed, left: relayed ? 0 : Math.max(0, due.length - off - B) });
+      return fetch(relay, { method: 'POST', headers: { 'x-push-key': env.PUSH_KEY } }).then(r => r.ok).catch(() => false);
+    };
+    const setMark = (at) => Promise.all([env.REPORTS.put(mark(at), '1', { expirationTtl: 600 }), caches.default.put(markReq(at), new Response('1', { headers: { 'cache-control': 'max-age=600' } }))].map(x => Promise.resolve(x).catch(() => {})));
+    const deliver = async (list, at, of) => {
+      const R = await Promise.all(list.map(x => send(env, v, x.md.u).catch(() => 0)));
+      if (list.length) await env.REPORTS.put('push:lastsend', JSON.stringify({ at, part: i, hop, subs: subs.length, due: of, status: R, late: Date.now() - at })).catch(() => {});
+      for (let j = 0; j < R.length; j++) if (R[j] === 404 || R[j] === 410) { await env.REPORTS.delete(list[j].k); gone++; }
+      return R.filter(x => x >= 200 && x < 300).length;
+    };
+    const main = async () => {
+      if (lead) { // دفعة تمرير لأذان حان وقته
+        const batch = early.slice(off, off + B), more = early.length > off + B, relayed = more && await pass(off + B, { lead });
+        return { sent: await deliver(batch, lead, early.length), relayed, left: more && !relayed ? early.length - off - B : 0 };
+      }
+      const batch = due.slice(off, off + B), more = due.length > off + B, relayed = more && await pass(off + B, { ts: now.getTime(), skip: skip.join(',') });
+      const ats = w === 1 && !off ? [...new Set(due.filter(x => x.prayer).map(x => x.at))] : [];
+      let sent = await deliver(batch, now.getTime(), due.length);
+      if (sent && (!more || relayed)) await Promise.all(ats.map(setMark));
+      if (early.length) {
+        const ms = leadAt - Date.now(); if (ms > 0) await (env.WAIT ? env.WAIT(ms) : new Promise(res => setTimeout(res, ms)));
+        const first = early.slice(0, B - batch.length), rest = early.length > first.length, passed = rest && await pass(first.length, { lead: leadAt, ts: leadAt });
+        const got = await deliver(first, leadAt, early.length); sent += got;
+        // لا علامة إن فشل الإرسال كله أو لم تُمرَّر البقية: يعيده التشغيل التالي
+        if ((got || !first.length) && (!rest || passed)) await setMark(leadAt);
+      }
+      return { sent, relayed, left: more && !relayed ? due.length - off - B : 0 };
+    };
+    const job = main(); if (waitUntil) waitUntil(job.catch(() => {}));
+    const out = await job;
+    return json({ ok: true, part: i, of: n, hop, subs: subs.length, due: due.length, early: early.length, gone, ...out });
   }
 
   return json({ ok: false }, 404);

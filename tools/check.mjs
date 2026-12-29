@@ -147,19 +147,29 @@ try {
   const cm = new Map(); globalThis.caches = { default: { put: async (r, res) => cm.set(r.url, await res.text()), match: async (r) => cm.has(r.url) ? new Response(cm.get(r.url)) : undefined } };
   const { onRequest } = await import(path.join(ROOT, 'functions/api/push/[action].js'));
   const kv = new Map(); const KV = { get: async (k, t) => { const x = kv.get(k); return x ? (t === 'json' ? JSON.parse(x.v) : x.v) : null; }, put: async (k, v, o) => kv.set(k, { v, o }), delete: async (k) => kv.delete(k), list: async ({ prefix }) => ({ keys: [...kv.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: kv.get(name).o && kv.get(name).o.metadata })), list_complete: true }) };
-  const env = { REPORTS: KV, PUSH_KEY: 'test-key' }, got = {}, queue = [];
-  globalThis.fetch = async (u) => { u = String(u); if (u.includes('workers.dev')) { queue.push(decodeURIComponent(u.split('?to=')[1])); return new Response('ok'); } got[u] = (got[u] || 0) + 1; return new Response(null, { status: 201 }); };
+  const env = { REPORTS: KV, PUSH_KEY: 'test-key' }, got = {}, queue = [], when = []; let down = false;
+  env.WAIT = async (ms) => { fake += ms; };
+  globalThis.fetch = async (u) => { u = String(u); if (u.includes('workers.dev')) { queue.push(decodeURIComponent(u.split('?to=')[1])); return new Response('ok'); } got[u] = (got[u] || 0) + 1; when.push([u, fake]); return new Response(null, { status: down ? 500 : 201 }); };
   const req = (a, q, b, h = {}) => onRequest({ request: new Request('https://iathar.pages.dev/api/push/' + a + q, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://iathar.pages.dev', ...h }, body: b ? JSON.stringify(b) : undefined }), env, params: { action: a } });
   for (let k = 0; k < 400; k++) await req('sub', '', { endpoint: 'https://fcm.googleapis.com/fcm/send/t' + k, tz: 'Asia/Riyadh', m: null, e: k % 3 ? null : '14:55', pr: 'fdami', lat: 24.71, lng: 46.67 });
   const denied = (await req('run', '?w=1&n=6&i=0')).status;
   const H = { 'x-push-key': 'test-key' };
   await req('run', '?w=1&n=6&build=1', null, H);
-  for (let mm = 54; mm <= 57; mm++) { fake = new RealDate(`2026-10-21T11:${mm}:03Z`).getTime(); for (let i = 0; i < 6; i++) queue.push(`https://iathar.pages.dev/api/push/run?w=1&n=6&i=${i}`); while (queue.length) { const u = new URL(queue.shift()); fake += 50; await onRequest({ request: new Request(u, { method: 'POST', headers: H }), env, params: { action: 'run' } }); } }
+  // المنبّه يصل بعد بداية الدقيقة بثوانٍ (sec)؛ كل نداء ساعته مستقلة، لأن النداءات في الواقع متوازية
+  const round = async (sec, from = 53, to = 57) => { for (let mm = from; mm <= to; mm++) { const t0 = new RealDate(`2026-10-21T11:${mm}:00Z`).getTime() + sec * 1000; for (let i = 0; i < 6; i++) { queue.push(`https://iathar.pages.dev/api/push/run?w=1&n=6&i=${i}`); fake = t0; while (queue.length) { fake += 50; await onRequest({ request: new Request(queue.shift(), { method: 'POST', headers: H }), env, params: { action: 'run' } }); } } } };
+  const reset = () => { for (const k in got) delete got[k]; when.length = 0; cm.forEach((_, k) => k.includes('__push_sent') && cm.delete(k)); [...kv.keys()].forEach(k => k.startsWith('ps:') && kv.delete(k)); };
+  const asr = new RealDate('2026-10-21T11:55:00Z').getTime(), firsts = () => { const f = {}; for (const [u, t] of when) f[u] ??= t; return Object.values(f).map(t => t - asr); }, late = [];
+  for (const sec of [3, 14, 25, 38, 45, 57]) { reset(); await round(sec); const f = firsts(), c = Object.values(got); late.push(f.length === 400 && c.filter(x => x === 2).length === 134 && !c.some(x => x > 2) && Math.min(...f) >= 0 && Math.max(...f) < 2000 ? '' : `ث${sec}: ${f.length} ${Math.min(...f)}..${Math.max(...f)}`); }
+  // تعطّل الإرسال في وقته: يعيده التشغيل التالي بعد ثوانٍ، فلا يضيع أذان
+  reset(); down = true; await round(14, 54, 54); down = false; for (const k in got) delete got[k]; when.length = 0; await round(14, 55, 57); const back = firsts(); late.push(back.length === 400 && Math.max(...back) < 16000 ? '' : 'الاحتياط');
+  // نداء تأخر حتى حان الأذان، ثم تشغيل آخر بعده بثوانٍ: مرة واحدة فقط
+  reset(); await round(1, 55, 55); await round(14, 55, 55); late.push(Object.keys(got).length === 400 && Object.values(got).every(x => x < 3) && Object.values(got).filter(x => x > 1).length <= 134 ? '' : 'تكرار');
+  reset(); await round(14);
   globalThis.Date = RealDate;
   const c = Object.values(got), twice = c.filter(x => x === 2).length, more = c.filter(x => x > 2).length;
   // Asr in Riyadh 2026-10-21 is 14:55 local (11:55Z): every subscriber gets Asr once; those with evening adhkar at 14:55 get it one minute later.
-  if (denied === 403 && Object.keys(got).length === 400 && twice === 134 && !more) ok('التنبيهات: ٤٠٠ مشترك وصلهم أذان العصر مرة واحدة، والأذكار المتزامنة بعده، ويُرفض التشغيل بلا مفتاح');
-  else bad(`التنبيهات: denied=${denied} unique=${Object.keys(got).length} twice=${twice} more=${more}`);
+  if (denied === 403 && Object.keys(got).length === 400 && twice === 134 && !more && !late.some(Boolean)) ok('التنبيهات: ٤٠٠ مشترك وصلهم أذان العصر مرة واحدة في وقته (لا قبله ولا بعد ثانيتين)، والأذكار المتزامنة بعده، ويُرفض التشغيل بلا مفتاح');
+  else bad(`التنبيهات: denied=${denied} unique=${Object.keys(got).length} twice=${twice} more=${more} late=${late.filter(Boolean).join(' | ')}`);
 } catch (e) { bad('تعذّر فحص التنبيهات: ' + e.message); }
 
 // ---------- 5. تذكير السنن: الكهف يوم الجمعة، وصيام الاثنين والخميس والأيام البيض مساء اليوم الذي قبلها، ولا تذكير في رمضان وأيام التشريق ----------
