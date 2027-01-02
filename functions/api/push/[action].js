@@ -65,11 +65,11 @@ function sunnahTimes(md,day,now){const wd=new Date(day+'T12:00:00Z').getUTCDay()
  if(md.ft||md.bt){const th=hijri(new Date(now.getTime()+864e5),md.tz);if(md.ft&&(wd===0||wd===3)&&snFast(th))out.push(md.ft);if(md.bt&&snBeed(th))out.push(md.bt)}return out}
 
 // سجل فحص الصحة (push:last وpush:lastsend) يُكتب مرة كل ساعة على الأكثر: حد KV المجاني ١٠٠٠ كتابة في اليوم، وهو للمعلومة فقط ولا يعتمد عليه الإرسال.
-async function note(env, origin, key, val) {
-  const q = new Request(`${origin}/__push_note/${key}`);
-  if (await caches.default.match(q).catch(() => null)) return;
-  await Promise.resolve(caches.default.put(q, new Response('1', { headers: { 'cache-control': 'max-age=3600' } }))).catch(() => {});
-  await env.REPORTS.put(key, JSON.stringify(val)).catch(() => {});
+// عمر السجل يُقرأ من KV نفسه (القراءات ١٠٠ ألف في اليوم)، لا من ذاكرة الحافة: المنبّه يتنقل بين مراكز Cloudflare فلا تثبت فيها.
+async function note(env, key, val) {
+  const old = await env.REPORTS.get(key, 'json').catch(() => null);
+  if (old && Date.now() - (old.w || 0) < 3540000) return;
+  await env.REPORTS.put(key, JSON.stringify({ ...val, w: Date.now() })).catch(() => {});
 }
 
 async function body(request) { try { return await request.json(); } catch { return null; } }
@@ -151,7 +151,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         await Promise.all(parts.map((p, j) => cache.put(ck(j), new Response(JSON.stringify(p), { headers: { 'cache-control': 'max-age=900' } })).catch(() => {})));
         const full = JSON.stringify(all), h = (await sha(full)).slice(0, 16);
         if ((await env.REPORTS.get('push:idxh')) !== h) { await env.REPORTS.put('push:idx', full); await env.REPORTS.put('push:idxh', h); }
-        await note(env, url.origin, 'push:last', { at: Date.now(), built: all.length, of: n });
+        await note(env, 'push:last', { at: Date.now(), built: all.length, of: n });
         return json({ ok: true, built: all.length, of: n });
       }
     } else {
@@ -212,7 +212,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     const setMark = (at) => Promise.all([env.REPORTS.put(mark(at), '1', { expirationTtl: 600 }), caches.default.put(markReq(at), new Response('1', { headers: { 'cache-control': 'max-age=600' } }))].map(x => Promise.resolve(x).catch(() => {})));
     const deliver = async (list, at, of) => {
       const R = await Promise.all(list.map(x => send(env, v, x.md.u).catch(() => 0)));
-      if (list.length) await note(env, url.origin, 'push:lastsend', { at, part: i, hop, subs: subs.length, due: of, status: R, late: Date.now() - at });
+      if (list.length) await note(env, 'push:lastsend', { at, part: i, hop, subs: subs.length, due: of, status: R, late: Date.now() - at });
       for (let j = 0; j < R.length; j++) if (R[j] === 404 || R[j] === 410) { await env.REPORTS.delete(list[j].k); gone++; }
       return R.filter(x => x >= 200 && x < 300).length;
     };
