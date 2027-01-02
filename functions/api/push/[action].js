@@ -68,8 +68,17 @@ function sunnahTimes(md,day,now){const wd=new Date(day+'T12:00:00Z').getUTCDay()
 // عمر السجل يُقرأ من KV نفسه (القراءات ١٠٠ ألف في اليوم)، لا من ذاكرة الحافة: المنبّه يتنقل بين مراكز Cloudflare فلا تثبت فيها.
 async function note(env, key, val) {
   const old = await env.REPORTS.get(key, 'json').catch(() => null);
-  if (old && Date.now() - (old.w || 0) < 3540000) return;
+  if (old && Date.now() - (old.w || 0) < 3540000) return false;
   await env.REPORTS.put(key, JSON.stringify({ ...val, w: Date.now() })).catch(() => {});
+  return true;
+}
+// عدد المشتركين كل يوم (بتوقيت الرياض) لصفحة المالك: كتابة واحدة في اليوم، ويُحفظ آخر ٤٠٠ يوم
+async function daily(env, count) {
+  const h = (await env.REPORTS.get('push:hist', 'json').catch(() => null)) || {}, day = new Date(Date.now() + 108e5).toISOString().slice(0, 10);
+  if (h[day] != null) return;
+  h[day] = count;
+  const o = {}; for (const k of Object.keys(h).sort().slice(-400)) o[k] = h[k];
+  await env.REPORTS.put('push:hist', JSON.stringify(o)).catch(() => {});
 }
 
 async function body(request) { try { return await request.json(); } catch { return null; } }
@@ -151,7 +160,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         await Promise.all(parts.map((p, j) => cache.put(ck(j), new Response(JSON.stringify(p), { headers: { 'cache-control': 'max-age=900' } })).catch(() => {})));
         const full = JSON.stringify(all), h = (await sha(full)).slice(0, 16);
         if ((await env.REPORTS.get('push:idxh')) !== h) { await env.REPORTS.put('push:idx', full); await env.REPORTS.put('push:idxh', h); }
-        await note(env, 'push:last', { at: Date.now(), built: all.length, of: n });
+        if (await note(env, 'push:last', { at: Date.now(), built: all.length, of: n })) await daily(env, all.length);
         return json({ ok: true, built: all.length, of: n });
       }
     } else {
